@@ -1,11 +1,23 @@
 # Kualoa Signs — Asset Studio
 
-Build the Kualoa Ranch wayfinding sign as a standalone asset before placing signs in KDLP.
+JP East Dock concept sign, built standalone before placing signs in KDLP.
 
-- Green ranch-map back traced from Andy's uploaded ranch map shape, white outline, yellow road hint
-- Blue circle icon variants: ship (NCL), horse, UTV, e-bike, zipline, movie, grown/leaf, fishpond, photo, bus
-- Editable wood plaque text (default **NCL**), octagon arrow in 8 directions or none
-- Drag orbit, pinch/scroll zoom, ranch / studio / night scenes, spin, front view
-- Export **PNG**, **SVG**, or **GLB** (sign group only, for dropping into KDLP / Three.js)
+## Exact proportions
+
+- Overall: **2'-0" wide × 7'-0" high**
+- Map assembly: **2'-5" high**; dark-green ranch map traced from Andy's uploaded map, **no yellow road lines**, white outline
+- Icon disc: 15" diameter, overlapping the map like the concept
+- Plaque: **18" wide**, editable text (default **East Dock**)
+- Arrow octagon: **12" × 12"**, 8 directions or none
+- Post: **4" wide**
+
+## Variants
+
+- **JP1** — brown wood plaque, orange lettering, white octagon, black left arrow
+- **Alternate color wayfarer** — blue plaque, white lettering, slate octagon, white right arrow
+
+Icon variants: ship, horse, UTV, e-bike, zipline, movie, grown/leaf, fishpond, photo, bus.
+Drag orbit, pinch/scroll zoom, ranch / studio / night scenes, spin, front view.
+Export **PNG**, **SVG** (240×840 units = 24"×84" at 0.1" per unit), or **GLB** (sign group only, feet units, for KDLP / Three.js).
 
 Live: https://sabertoothlyon.github.io/kualoa-signs/

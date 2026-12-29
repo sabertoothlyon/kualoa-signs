@@ -20,13 +20,13 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 @media(max-width:640px){h1{font-size:14px}.sub{display:none}}
 </style></head><body>
 <div id="app"></div><div class="gridbg"></div>
-<header><div><h1>KUALOA <span>SIGNS</span></h1><div class="sub">ASSET STUDIO · RANCH-MAP WAYFINDING SIGN · DRAG TO ORBIT · PINCH/SCROLL ZOOM</div></div><div class="sub" id="stat">READY</div></header>
+<header><div><h1>KUALOA <span>SIGNS</span></h1><div class="sub">JP EAST DOCK CONCEPT · 2'-0" W × 7'-0" H · MAP 2'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"</div></div><div class="sub" id="stat">READY</div></header>
 <div id="toast"></div>
-<div id="hud"><div class="row"><label>PLAQUE</label><input id="plaque" value="NCL" maxlength="14">
+<div id="hud"><div class="row"><label>PLAQUE</label><input id="plaque" value="East Dock" maxlength="14">
 <span style="flex:1"></span>
 <button id="png">⬇ PNG</button><button id="svg">⬇ SVG</button><button id="glb">⬇ GLB</button>
 <button id="collapse" aria-label="Collapse controls">▾</button></div>
-<div id="panel"><div class="row"><label>ICON</label><span id="icons" class="row"></span></div>
+<div id="panel"><div class="row"><label>VARIANT</label><button data-variant="jp1" class="on">JP1</button><button data-variant="alt">Alternate color</button><label>ICON</label><span id="icons" class="row"></span></div>
 <div class="row"><label>ARROW</label><span id="arrows" class="row"></span>
 <label>SCENE</label><button data-scene="ranch" class="on">Ranch</button><button data-scene="studio">Studio</button><button data-scene="night">Night</button>
 <button id="spin">⟳ Spin</button><button id="front">Front view</button>
@@ -37,7 +37,9 @@ import * as THREE from 'three';
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 const POLY=[[51.16, -0.12], [48.15, 3.82], [42.82, 2.66], [39.47, 6.94], [38.31, 12.27], [32.52, 15.05], [31.6, 16.9], [29.98, 26.85], [26.27, 30.79], [23.73, 37.73], [29.28, 46.3], [28.36, 53.47], [29.75, 57.18], [22.8, 64.12], [21.18, 67.36], [21.41, 71.53], [17.71, 76.16], [17.01, 80.56], [17.48, 89.12], [20.83, 89.7], [20.95, 91.2], [18.06, 91.32], [15.51, 93.4], [11.81, 94.33], [-0.12, 103.94], [3.47, 109.14], [17.36, 114.0], [26.62, 119.56], [30.09, 120.72], [32.64, 123.73], [36.23, 125.93], [42.36, 134.38], [44.44, 135.76], [48.15, 136.69], [52.31, 136.69], [56.37, 134.95], [52.89, 128.01], [52.89, 126.62], [59.14, 124.54], [59.38, 122.92], [61.23, 121.76], [62.15, 119.68], [62.04, 116.32], [65.74, 116.78], [66.44, 119.56], [71.3, 119.56], [77.08, 115.86], [84.38, 114.81], [85.07, 110.19], [82.06, 105.56], [82.06, 102.31], [80.79, 100.58], [78.24, 100.12], [78.12, 98.61], [80.09, 97.8], [80.32, 96.41], [83.33, 97.11], [97.34, 91.2], [98.26, 80.32], [99.42, 78.94], [99.42, 71.53], [100.12, 70.6], [99.65, 68.06], [96.64, 62.5], [95.72, 58.1], [93.4, 55.79], [92.25, 50.93], [88.89, 49.65], [88.77, 48.15], [87.15, 46.3], [83.45, 32.41], [75.0, 26.04], [70.95, 25.93], [68.17, 11.81], [63.54, 5.56], [61.81, 4.51], [59.03, 6.6], [57.64, 6.6], [54.05, 2.08]];
 const $=s=>document.querySelector(s);
-const state={icon:'ship',arrow:180,scene:'ranch',spin:false};
+const state={icon:'ship',arrow:180,scene:'ranch',spin:false,variant:'jp1'};
+/* Exact concept dimensions, feet: overall 2 x 7; map assembly 2 x 2'5"; plaque 18in wide; arrow 12x12in; post 4in wide. */
+const DIM={W:2,H:7,mapH:29/12,mapW:(100/137)*(29/12),discD:15/12,plaqueW:18/12,plaqueH:5/12,arrow:1,postW:4/12};
 const ICONS={ship:'Ship',horse:'Horse',utv:'UTV',bike:'E-Bike',zipline:'Zipline',movie:'Movie',leaf:'Grown',fish:'Fishpond',camera:'Photo',bus:'Bus'};
 const ARROWS=[['←',180],['↖',135],['↑',90],['↗',45],['→',0],['↘',-45],['↓',-90],['↙',-135],['✕',null]];
 function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2200)}
@@ -60,15 +62,17 @@ function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.
 const iconTex=canvasTex(512,512,(x,w,h)=>{x.fillStyle='#1b3fae';x.beginPath();x.arc(256,256,250,0,7);x.fill();x.lineWidth=14;x.strokeStyle='#fff';x.stroke();drawIcon(x,state.icon,400);});
 /* icon drawn offset: redraw centered properly */
 iconTex.redraw=()=>{const x=iconTex.canvas.getContext('2d');x.clearRect(0,0,512,512);x.fillStyle='#1b3fae';x.beginPath();x.arc(256,256,248,0,7);x.fill();x.lineWidth=16;x.strokeStyle='#fff';x.stroke();x.save();x.translate(56,56);drawIcon(x,state.icon,400);x.restore();iconTex.tex.needsUpdate=true};iconTex.redraw();
-const plaqueTex=canvasTex(1024,288,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#7a4a22');g.addColorStop(.5,'#5d3717');g.addColorStop(1,'#6e421e');x.fillStyle=g;x.fillRect(0,0,w,h);
- x.strokeStyle='rgba(40,20,5,.55)';for(let i=0;i<26;i++){x.lineWidth=1+Math.random()*2;x.beginPath();const y=Math.random()*h;x.moveTo(0,y);x.bezierCurveTo(w*.3,y+6*(Math.random()-.5),w*.7,y+6*(Math.random()-.5),w,y);x.stroke()}
- x.strokeStyle='#3c220c';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);
+const plaqueTex=canvasTex(1024,288,(x,w,h)=>{const alt=state.variant==='alt';const g=x.createLinearGradient(0,0,0,h);
+ if(alt){g.addColorStop(0,'#1d5da8');g.addColorStop(.5,'#174a8b');g.addColorStop(1,'#123c73')}else{g.addColorStop(0,'#7a4a22');g.addColorStop(.5,'#5d3717');g.addColorStop(1,'#6e421e')}
+ x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle=alt?'rgba(255,255,255,.18)':'rgba(40,20,5,.55)';for(let i=0;i<26;i++){x.lineWidth=1+Math.random()*2;x.beginPath();const y=Math.random()*h;x.moveTo(0,y);x.bezierCurveTo(w*.3,y+6*(Math.random()-.5),w*.7,y+6*(Math.random()-.5),w,y);x.stroke()}
+ x.strokeStyle=alt?'#0d2c56':'#3c220c';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);
  const txt=($('#plaque').value||'').toUpperCase();let fs=190;x.font=`800 ${fs}px Orbitron, sans-serif`;
  while(x.measureText(txt).width>w-90&&fs>40){fs-=10;x.font=`800 ${fs}px Orbitron, sans-serif`}
  x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(0,0,0,.45)';x.fillText(txt,w/2+4,h/2+6);
- const tg=x.createLinearGradient(0,h/2-fs/2,0,h/2+fs/2);tg.addColorStop(0,'#ffd9a0');tg.addColorStop(.55,'#ff9d4d');tg.addColorStop(1,'#e86f1e');x.fillStyle=tg;x.fillText(txt,w/2,h/2);});
-const arrowTex=canvasTex(512,512,(x)=>{x.fillStyle='#f4f4f2';x.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const px=256+Math.cos(a)*244,py=256+Math.sin(a)*244;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fill();x.lineWidth=16;x.strokeStyle='#222';x.stroke();
- if(state.arrow!==null){x.save();x.translate(256,256);x.rotate((180-state.arrow)*Math.PI/180);x.fillStyle='#1a1a1a';x.beginPath();x.moveTo(150,-42);x.lineTo(40,-42);x.lineTo(40,-105);x.lineTo(-150,0);x.lineTo(40,105);x.lineTo(40,42);x.lineTo(150,42);x.closePath();x.fill();x.restore()}});
+ if(alt){x.fillStyle='#fff'}else{const tg=x.createLinearGradient(0,h/2-fs/2,0,h/2+fs/2);tg.addColorStop(0,'#ffd9a0');tg.addColorStop(.55,'#ff9d4d');tg.addColorStop(1,'#e86f1e');x.fillStyle=tg}x.fillText(txt,w/2,h/2);});
+const arrowTex=canvasTex(512,512,(x)=>{const alt=state.variant==='alt';x.fillStyle=alt?'#5b6b7a':'#f4f4f2';x.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const px=256+Math.cos(a)*244,py=256+Math.sin(a)*244;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fill();x.lineWidth=16;x.strokeStyle=alt?'#e8eef2':'#222';x.stroke();
+ if(state.arrow!==null){x.save();x.translate(256,256);x.rotate((180-state.arrow)*Math.PI/180);x.fillStyle=alt?'#fff':'#1a1a1a';x.beginPath();x.moveTo(150,-42);x.lineTo(40,-42);x.lineTo(40,-105);x.lineTo(-150,0);x.lineTo(40,105);x.lineTo(40,42);x.lineTo(150,42);x.closePath();x.fill();x.restore()}});
 /* ---------- three scene ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -91,42 +95,39 @@ const rockM=new THREE.MeshStandardMaterial({color:0x8a857c,roughness:1,flatShadi
 [[-2.2,.5,1.1],[2.4,.4,.8],[-3.4,.3,.6],[3.6,.55,1.3]].forEach(([x,y,s])=>{const r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rockM);r.position.set(x,y*.5,-.7);r.rotation.set(x,y,x*2);r.castShadow=r.receiveShadow=true;backdrop.add(r)});
 /* ---------- the sign ---------- */
 const sign=new THREE.Group();sign.name='KualoaSign';scene.add(sign);
-const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,6.2,20),new THREE.MeshStandardMaterial({color:0xb9c0c6,metalness:.75,roughness:.35}));
-post.position.y=3.1;post.castShadow=true;sign.add(post);
-const cap=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),post.material);cap.position.y=6.22;sign.add(cap);
+const post=new THREE.Mesh(new THREE.BoxGeometry(DIM.postW,6.2,.16),new THREE.MeshStandardMaterial({color:0xd7dde2,metalness:.25,roughness:.55}));
+post.position.set(0,3.1,-.14);post.castShadow=true;sign.add(post);
 /* ranch shape: POLY in 0..100 x, 0..137 y(down) -> shape coords centered, scale */
-function ranchShape(scale=1){const s=new THREE.Shape();POLY.forEach(([px,py],i)=>{const x=(px-50)/100*2.6*scale,y=(68-py)/100*2.6*scale;i?s.lineTo(x,y):s.moveTo(x,y)});s.closePath();return s}
-const outline=new THREE.Mesh(new THREE.ExtrudeGeometry(ranchShape(1.07),{depth:.09,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1}),
+function ranchShape(scale=1){const s=new THREE.Shape();POLY.forEach(([px,py],i)=>{const x=(px-50)/100*DIM.mapW*scale,y=(68.5-py)/137*DIM.mapH*scale;i?s.lineTo(x,y):s.moveTo(x,y)});s.closePath();return s}
+const outline=new THREE.Mesh(new THREE.ExtrudeGeometry(ranchShape(1),{depth:.09,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1}),
  new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}));
-outline.position.set(.55,5.05,-.06);outline.castShadow=true;sign.add(outline);
+outline.position.set(.118,5.792,-.06);outline.castShadow=true;sign.add(outline);
 const ranch=new THREE.Mesh(new THREE.ExtrudeGeometry(ranchShape(1),{depth:.12,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:1}),
- new THREE.MeshStandardMaterial({color:0x1e8a2e,roughness:.55}));
-ranch.position.set(.55,5.05,-.03);ranch.castShadow=true;sign.add(ranch);
-/* yellow road hint on map face */
-const roadPts=[[0,104],[17,114],[32,124],[48,137],[59,125],[66,120],[78,115],[83,97],[97,91]].map(([px,py])=>new THREE.Vector3(.55+(px-50)/100*2.6,5.05+(68-py)/100*2.6,.115));
-const road=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(roadPts),40,.022,6),new THREE.MeshStandardMaterial({color:0xffd21a,roughness:.5}));
-sign.add(road);
+ new THREE.MeshStandardMaterial({color:0x175c2a,roughness:.55}));
+ranch.position.set(.118,5.792,-.03);ranch.scale.setScalar(.94);ranch.castShadow=true;sign.add(ranch);
+/* Map face intentionally plain dark green — no yellow road lines, per concept. */
 /* blue icon disc */
-const disc=new THREE.Mesh(new THREE.CylinderGeometry(.92,.92,.13,48),[new THREE.MeshStandardMaterial({color:0xffffff,roughness:.45}),
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(DIM.discD/2,DIM.discD/2,.1,48),[new THREE.MeshStandardMaterial({color:0xffffff,roughness:.45}),
  new THREE.MeshStandardMaterial({map:iconTex.tex,roughness:.45,transparent:true}),new THREE.MeshStandardMaterial({color:0x1b3fae,roughness:.45})]);
 disc.rotation.x=Math.PI/2;
-const discFace=new THREE.Mesh(new THREE.CircleGeometry(.92,48),new THREE.MeshStandardMaterial({map:iconTex.tex,transparent:true,roughness:.45}));discFace.position.set(-.85,5.45,.095);sign.add(discFace);disc.position.set(-.85,5.45,.02);disc.castShadow=true;sign.add(disc);
+const discFace=new THREE.Mesh(new THREE.CircleGeometry(DIM.discD/2,48),new THREE.MeshStandardMaterial({map:iconTex.tex,transparent:true,roughness:.45}));discFace.position.set(-.375,5.833,.075);sign.add(discFace);disc.position.set(-.375,5.833,.02);disc.castShadow=true;sign.add(disc);
 /* plaque */
-const plaque=new THREE.Mesh(new THREE.BoxGeometry(2.15,.6,.1),[trunkM,trunkM,trunkM,trunkM,
- new THREE.MeshStandardMaterial({map:plaqueTex.tex,roughness:.7}),trunkM]);
-plaque.position.set(0,2.72,0);plaque.castShadow=true;sign.add(plaque);
+const plaqueSideM=new THREE.MeshStandardMaterial({color:0x5d3717,roughness:.75});
+const plaque=new THREE.Mesh(new THREE.BoxGeometry(DIM.plaqueW,DIM.plaqueH,.08),[plaqueSideM,plaqueSideM,plaqueSideM,plaqueSideM,
+ new THREE.MeshStandardMaterial({map:plaqueTex.tex,roughness:.7}),plaqueSideM]);
+plaque.position.set(0,4.25,0);plaque.castShadow=true;sign.add(plaque);
 /* arrow octagon */
-const oct=new THREE.Shape();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,x=Math.cos(a)*.62,y=Math.sin(a)*.62;i?oct.lineTo(x,y):oct.moveTo(x,y)}oct.closePath();
+const oct=new THREE.Shape();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,x=Math.cos(a)*DIM.arrow/2,y=Math.sin(a)*DIM.arrow/2;i?oct.lineTo(x,y):oct.moveTo(x,y)}oct.closePath();
 const arrowSign=new THREE.Mesh(new THREE.ExtrudeGeometry(oct,{depth:.08,bevelEnabled:false}),
  new THREE.MeshStandardMaterial({color:0xf4f4f2,roughness:.5}));
-arrowSign.position.set(0,1.78,-.04);arrowSign.castShadow=true;sign.add(arrowSign);
-const arrowFace=new THREE.Mesh(new THREE.PlaneGeometry(1.28,1.28),new THREE.MeshStandardMaterial({map:arrowTex.tex,transparent:true,roughness:.5}));
-arrowFace.position.set(0,1.78,.05);sign.add(arrowFace);
+arrowSign.position.set(0,3.417,-.04);arrowSign.castShadow=true;sign.add(arrowSign);
+const arrowFace=new THREE.Mesh(new THREE.PlaneGeometry(DIM.arrow,DIM.arrow),new THREE.MeshStandardMaterial({map:arrowTex.tex,transparent:true,roughness:.5}));
+arrowFace.position.set(0,3.417,.05);sign.add(arrowFace);
 /* bolts */
 const boltM=new THREE.MeshStandardMaterial({color:0x777,metalness:.8,roughness:.3});
-[[0,2.95],[0,2.49]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.05,12),boltM);b.rotation.x=Math.PI/2;b.position.set(x,y,.07);sign.add(b)});
+[[0,4.38],[0,4.12]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.05,12),boltM);b.rotation.x=Math.PI/2;b.position.set(x,y,.07);sign.add(b)});
 /* ---------- orbit ---------- */
-let theta=.3,phi=1.22,dist=14,tx=0,ty=3.4;
+let theta=.3,phi=1.22,dist=11,tx=0,ty=3.5;
 function cam(){camera.position.set(tx+dist*Math.sin(phi)*Math.sin(theta),ty+dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(tx,ty,0)}
 let drag=null,pinch=0;
 const el=renderer.domElement;el.style.touchAction='none';
@@ -144,6 +145,11 @@ const arrowsEl=$('#arrows');
 ARROWS.forEach(([g,v])=>{const b=document.createElement('button');b.textContent=g;if(v===state.arrow)b.classList.add('on');
  b.onclick=()=>{state.arrow=v;arrowsEl.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));arrowTex.redraw();arrowSign.visible=arrowFace.visible=v!==null};arrowsEl.appendChild(b)});
 $('#plaque').addEventListener('input',()=>plaqueTex.redraw());
+function setVariant(v){state.variant=v;document.querySelectorAll('[data-variant]').forEach(x=>x.classList.toggle('on',x.dataset.variant===v));
+ state.arrow=v==='alt'?0:180;arrowsEl.querySelectorAll('button').forEach((x,i)=>x.classList.toggle('on',ARROWS[i][1]===state.arrow));
+ arrowSign.visible=arrowFace.visible=true;arrowSign.material.color.set(v==='alt'?0x5b6b7a:0xf4f4f2);plaqueSideM.color.set(v==='alt'?0x174a8b:0x5d3717);
+ plaqueTex.redraw();arrowTex.redraw();toast(v==='alt'?'ALTERNATE COLOR WAYFARER':'JP1 VERSION')}
+document.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>setVariant(b.dataset.variant));
 document.fonts.ready.then(()=>plaqueTex.redraw());
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('on',x===b));state.scene=b.dataset.scene;
  if(state.scene==='ranch'){scene.background.set(0x9fd4e8);scene.fog.color.set(0x9fd4e8);ground.visible=backdrop.visible=true;sun.intensity=2.6}
@@ -151,25 +157,26 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.que
  if(state.scene==='night'){scene.background.set(0x050911);scene.fog.color.set(0x050911);ground.visible=backdrop.visible=true;ground.material.color.set(0x1d4423);sun.intensity=.7}
  if(state.scene==='ranch')ground.material.color.set(0x4d8f3a)});
 $('#spin').onclick=e=>{state.spin=!state.spin;e.target.classList.toggle('on',state.spin)};
-$('#front').onclick=()=>{theta=0;phi=1.25;dist=14};
+$('#front').onclick=()=>{theta=0;phi=1.25;dist=11};
 $('#collapse').onclick=e=>{const p=$('#panel');p.classList.toggle('collapsed');e.target.textContent=p.classList.contains('collapsed')?'▴':'▾'};
 /* ---------- exports ---------- */
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,'kualoa-sign-'+state.icon+'.png');toast('PNG EXPORTED')})};
-$('#glb').onclick=()=>{new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),'kualoa-sign-'+state.icon+'.glb');toast('GLB EXPORTED')},e=>toast('GLB ERROR'),{binary:true})};
-$('#svg').onclick=()=>{const pts=POLY.map(([x,y])=>`${(300+x*4.4).toFixed(1)},${(40+y*4.4).toFixed(1)}`).join(' ');
+$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
+$('#glb').onclick=()=>{new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),'kualoa-sign-'+state.variant+'-'+state.icon+'.glb');toast('GLB EXPORTED')},e=>toast('GLB ERROR'),{binary:true})};
+$('#svg').onclick=()=>{const alt=state.variant==='alt';
+ const pts=POLY.map(([x,y])=>`${(28.3+x*2.117).toFixed(1)},${(y*2.117).toFixed(1)}`).join(' ');
  const txt=($('#plaque').value||'').toUpperCase().replace(/[<>&"]/g,'');
- const octPts=Array.from({length:8},(_,i)=>{const a=Math.PI/8+i*Math.PI/4;return`${(520+Math.cos(a)*95).toFixed(1)},${(880+Math.sin(a)*95).toFixed(1)}`}).join(' ');
- const arrow=state.arrow===null?'':`<g transform="translate(520 880) rotate(${180-state.arrow})"><path d="M90 -26 L24 -26 L24 -64 L-90 0 L24 64 L24 26 L90 26 Z" fill="#1a1a1a"/></g>`;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1040" viewBox="0 0 1040 1040">
-<rect width="1040" height="1040" fill="#9fd4e8"/><rect x="505" y="430" width="30" height="560" fill="#b9c0c6"/>
-<polygon points="${pts}" fill="#1e8a2e" stroke="#fff" stroke-width="26" stroke-linejoin="round"/>
-<circle cx="330" cy="300" r="165" fill="#1b3fae" stroke="#fff" stroke-width="14"/>
-<text x="330" y="322" font-family="sans-serif" font-size="44" font-weight="bold" fill="#fff" text-anchor="middle">${ICONS[state.icon].toUpperCase()}</text>
-<rect x="330" y="660" width="380" height="105" fill="#6e421e" stroke="#3c220c" stroke-width="6"/>
-<text x="520" y="738" font-family="sans-serif" font-size="72" font-weight="800" fill="#ff9d4d" text-anchor="middle">${txt}</text>
-<polygon points="${octPts}" fill="#f4f4f2" stroke="#222" stroke-width="8"/>${arrow}</svg>`;
- dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-sign-'+state.icon+'.svg');toast('SVG EXPORTED')};
+ const octPts=Array.from({length:8},(_,i)=>{const a=Math.PI/8+i*Math.PI/4;return`${(120+Math.cos(a)*60).toFixed(1)},${(430+Math.sin(a)*60).toFixed(1)}`}).join(' ');
+ const arrow=state.arrow===null?'':`<g transform="translate(120 430) rotate(${180-state.arrow})"><path d="M42 -12 L12 -12 L12 -30 L-42 0 L12 30 L12 12 L42 12 Z" fill="${alt?'#fff':'#1a1a1a'}"/></g>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="840" viewBox="0 0 240 840"><!-- 1 unit = 0.1 inch: 24in wide x 84in (7ft) high -->
+<rect width="240" height="840" fill="#9fd4e8"/><rect x="100" y="290" width="40" height="550" fill="#d7dde2"/>
+<polygon points="${pts}" fill="#175c2a" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="75" cy="140" r="75" fill="#1b3fae" stroke="#fff" stroke-width="5"/>
+<text x="75" y="148" font-family="sans-serif" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">${ICONS[state.icon].toUpperCase()}</text>
+<rect x="30" y="305" width="180" height="50" fill="${alt?'#174a8b':'#5d3717'}"/>
+<text x="120" y="340" font-family="sans-serif" font-size="30" font-weight="800" fill="${alt?'#fff':'#ff9d4d'}" text-anchor="middle">${txt}</text>
+<polygon points="${octPts}" fill="${alt?'#5b6b7a':'#f4f4f2'}" stroke="${alt?'#e8eef2':'#222'}" stroke-width="3"/>${arrow}</svg>`;
+ dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-sign-'+state.variant+'-'+state.icon+'.svg');toast('SVG EXPORTED')};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 function loop(){requestAnimationFrame(loop);if(state.spin&&!drag)theta+=.006;cam();renderer.render(scene,camera)}
 cam();loop();$('#stat').textContent='READY · '+Object.keys(ICONS).length+' ICONS';
