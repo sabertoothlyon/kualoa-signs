@@ -110,7 +110,7 @@ ranch.position.set(.118,5.792,-.03);ranch.scale.setScalar(.94);ranch.castShadow=
 const disc=new THREE.Mesh(new THREE.CylinderGeometry(DIM.discD/2,DIM.discD/2,.1,48),[new THREE.MeshStandardMaterial({color:0xffffff,roughness:.45}),
  new THREE.MeshStandardMaterial({map:iconTex.tex,roughness:.45,transparent:true}),new THREE.MeshStandardMaterial({color:0x1b3fae,roughness:.45})]);
 disc.rotation.x=Math.PI/2;
-const discFace=new THREE.Mesh(new THREE.CircleGeometry(DIM.discD/2,48),new THREE.MeshStandardMaterial({map:iconTex.tex,transparent:true,roughness:.45}));discFace.position.set(-.375,5.833,.075);sign.add(discFace);disc.position.set(-.375,5.833,.02);disc.castShadow=true;sign.add(disc);
+const discFace=new THREE.Mesh(new THREE.CircleGeometry(DIM.discD/2,48),new THREE.MeshStandardMaterial({map:iconTex.tex,transparent:true,roughness:.45}));discFace.position.set(-.375,5.833,.195);sign.add(discFace);disc.position.set(-.375,5.833,.14);/* disc in FRONT of map extrusion (ranch front ~.105) per concept */disc.castShadow=true;sign.add(disc);
 /* plaque */
 const plaqueSideM=new THREE.MeshStandardMaterial({color:0x5d3717,roughness:.75});
 const plaque=new THREE.Mesh(new THREE.BoxGeometry(DIM.plaqueW,DIM.plaqueH,.08),[plaqueSideM,plaqueSideM,plaqueSideM,plaqueSideM,
