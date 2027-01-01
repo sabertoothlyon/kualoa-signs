@@ -34,4 +34,4 @@ Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`
 
 `directional.html` redirects to `?sign=directional`.
 
-- **Logo** — Kualoa Ranch Private Nature Reserve logo sign: deep-green serif KUALOA (oversized K), rule with Mokoliʻi + palm silhouette breaking the line, RANCH, letterspaced PRIVATE NATURE RESERVE, on a panel ≈66"×44" with two posts (overall ≈6'-0" high). Three editable lines; color options green on white / white on green / cream on wood. PNG/SVG/GLB exports; GLB in feet.
+- **Logo** — Kualoa Ranch logo sign using Andy's supplied artwork file exactly as uploaded (`assets/kualoa-ranch-logo.jpg`, 1206×727 JPEG), no redraw, on a panel ≈66"×40" (artwork aspect preserved) with two posts, overall ≈6'-0" high. PNG/SVG/GLB exports embed/use the exact image; GLB in feet.

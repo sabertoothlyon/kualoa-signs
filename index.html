@@ -14,7 +14,7 @@ button{cursor:pointer}button.on{background:#ffaa00;color:#111;border-color:#ffaa
 #plaque{width:130px;text-transform:uppercase;font-family:Orbitron;letter-spacing:.08em}
 label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 #collapse{margin-left:auto;min-width:44px}
-#t1,#t2,#rTop,#rBot{width:150px;text-transform:uppercase}#lTop,#lMid{width:130px;text-transform:uppercase}#lBot{width:220px;text-transform:uppercase}#dirPresets button{font-size:13px;padding:6px 8px}
+#t1,#t2,#rTop,#rBot{width:150px;text-transform:uppercase}#dirPresets button{font-size:13px;padding:6px 8px}
 #panel.collapsed{display:none}
 .gridbg{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 47px,#00f0ff10 48px),repeating-linear-gradient(90deg,transparent 0 47px,#00f0ff10 48px)}
 #toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#071224;border:1px solid #ffaa00;color:#ffaa00;padding:6px 12px;font-family:"Share Tech Mono";font-size:12px;opacity:0;transition:.3s;pointer-events:none}
@@ -32,7 +32,7 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 </div><div class="row" id="dirRow1" style="display:none"><label>PRESET</label><span id="dirPresets" class="row"></span></div>
 <div class="row" id="dirRow2" style="display:none"><label>BOARD 1</label><input id="t1" value="SHOWERS" maxlength="18"><label>BOARD 2</label><input id="t2" value="" maxlength="18" placeholder="ROOMS"><label>SHAPE</label><select id="dirShape"><option value="right">Arrow right →</option><option value="left">Arrow left ←</option><option value="rect">Rectangular</option></select><button id="sway" class="on">Sway</button></div>
 <div class="row" id="ranchRow" style="display:none"><label>TOP</label><input id="rTop" value="KUALOA" maxlength="14"><label>BOTTOM</label><input id="rBot" value="RANCH" maxlength="14"><button id="ranchHorse" class="on">Horse</button><button id="ranchHorns" class="on">Horns</button></div>
-<div class="row" id="logoRow" style="display:none"><label>LINE 1</label><input id="lTop" value="KUALOA" maxlength="14"><label>LINE 2</label><input id="lMid" value="RANCH" maxlength="14"><label>LINE 3</label><input id="lBot" value="PRIVATE NATURE RESERVE" maxlength="30"><label>COLOR</label><select id="logoColor"><option value="green">Green on white</option><option value="white">White on green</option><option value="wood">Cream on wood</option></select></div>
+<div class="row" id="logoRow" style="display:none"><label>ARTWORK</label><span style="font-size:13px">Supplied logo file, used exactly as uploaded</span></div>
 <div class="row"><label>SCENE</label><button data-scene="ranch" class="on">Ranch</button><button data-scene="studio">Studio</button><button data-scene="night">Night</button>
 <button id="spin">⟳ Spin</button><button id="front">Front view</button>
 </div></div></div>
@@ -338,52 +338,16 @@ $('#ranchHorse').onclick=e=>{e.target.classList.toggle('on');ranchTex.redraw()};
 $('#ranchHorns').onclick=e=>{e.target.classList.toggle('on');hornGroup.visible=e.target.classList.contains('on')};
 
 
-/* ---------- logo sign: Kualoa Ranch Private Nature Reserve (Andy's image) ---------- */
-const LOGO_COLORS={green:{bg:'#f7f5ee',fg:'#0b5a2a',side:0xe8e2d2,post:0x4c3524},
- white:{bg:'#0b5a2a',fg:'#f7f5ee',side:0x08451f,post:0x4c3524},
- wood:{bg:'#6d4e33',fg:'#f5f1e6',side:0x543a24,post:0x3e2a1a}};
-/* Mokoli'i + palm silhouette, normalized 0..1 box, shared canvas + SVG */
-const ISLAND=[[.16,.96],[.30,.82],[.42,.66],[.50,.42],[.56,.20],[.62,.08],[.68,.16],[.74,.34],[.82,.58],[.92,.82],[1,.96]];
-function islandPath(x0,y0,w,h){return ISLAND.map(([px,py],i)=>(i?'L':'M')+(x0+px*w).toFixed(1)+' '+(y0+py*h).toFixed(1)).join(' ')+' Z'}
-function drawIsland(g,x0,y0,w,h,fg){
- g.fillStyle=fg;g.beginPath();ISLAND.forEach(([px,py],i)=>i?g.lineTo(x0+px*w,y0+py*h):g.moveTo(x0+px*w,y0+py*h));g.closePath();g.fill();
- /* palm left of peak */
- const px=x0+.30*w,py=y0+.34*h;
- g.strokeStyle=fg;g.lineCap='round';g.lineWidth=Math.max(5,w*.022);
- g.beginPath();g.moveTo(x0+.24*w,y0+.96*h);g.quadraticCurveTo(x0+.26*w,y0+.62*h,px,py);g.stroke();
- g.lineWidth=Math.max(4,w*.016);
- [[-.30,-.16],[-.20,-.30],[.02,-.34],[.24,-.26],[.32,-.08]].forEach(([dx,dy])=>{
-  g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+dx*w*.7,py+dy*h,px+dx*w,py+dy*h+h*.22);g.stroke()})}
-const logoTex=canvasTex(1600,1040,(g,w,h)=>{
- const c=LOGO_COLORS[$('#logoColor').value];
- g.fillStyle=c.bg;g.fillRect(0,0,w,h);
- if($('#logoColor').value==='wood'){for(let i=0;i<130;i++){const y=Math.random()*h;g.strokeStyle=Math.random()<.5?'rgba(40,24,12,.30)':'rgba(190,150,105,.22)';
-  g.lineWidth=1+Math.random()*3;g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=48)g.lineTo(x,y+Math.sin(x*.01+i)*3);g.stroke()}}
- g.strokeStyle=c.fg;g.lineWidth=7;g.strokeRect(26,26,w-52,h-52);
- g.fillStyle=c.fg;g.textAlign='center';g.textBaseline='middle';
- const fit=(txt,maxW,fs,weight)=>{const t=(txt||'').toUpperCase();
-  do{g.font=weight+' '+fs+'px Georgia,"Times New Roman",serif';fs-=8}while(g.measureText(t).width>maxW&&fs>36);return fs+8};
- /* line 1 with oversized first letter, like the logo's big K */
- const top=($('#lTop').value||'KUALOA').toUpperCase(),mid=($('#lMid').value||'RANCH').toUpperCase(),bot=($('#lBot').value||'').toUpperCase();
- let fs=fit(top,w*.80,300,'700');
- if(top.length>1){g.font='700 '+Math.round(fs*1.22)+'px Georgia,"Times New Roman",serif';
-  const kw=g.measureText(top[0]).width;g.font='700 '+fs+'px Georgia,"Times New Roman",serif';
-  const rw=g.measureText(top.slice(1)).width,total=kw+rw,x0=w/2-total/2;
-  g.textAlign='left';g.font='700 '+Math.round(fs*1.22)+'px Georgia,"Times New Roman",serif';g.fillText(top[0],x0,h*.205);
-  g.font='700 '+fs+'px Georgia,"Times New Roman",serif';g.fillText(top.slice(1),x0+kw,h*.225);g.textAlign='center'}
- else{g.font='700 '+fs+'px Georgia,"Times New Roman",serif';g.fillText(top,w/2,h*.215)}
- /* rule + island breaking the line */
- const ry=h*.435;g.fillRect(w*.055,ry,w*.335,7);g.fillRect(w*.61,ry,w*.335,7);
- drawIsland(g,w*.38,ry-h*.19,w*.24,h*.20,c.fg);
- fs=fit(mid,w*.80,300,'700');g.font='700 '+fs+'px Georgia,"Times New Roman",serif';g.fillText(mid,w/2,h*.655);
- const spaced=bot.split('').join('  ');fs=fit(spaced,w*.90,96,'600');
- g.font='600 '+fs+'px Georgia,"Times New Roman",serif';g.fillText(spaced,w/2,h*.875)});
+/* ---------- logo sign: supplied artwork used EXACTLY (assets/kualoa-ranch-logo.jpg, 1206x727 JPEG as uploaded; no redraw) ---------- */
+const LOGO_SRC='assets/kualoa-ranch-logo.jpg';
+const logoTexture=new THREE.TextureLoader().load(LOGO_SRC,()=>{window.__logoArtLoaded=true});
+logoTexture.colorSpace=THREE.SRGBColorSpace;logoTexture.anisotropy=8;
 const logoGroup=new THREE.Group();logoGroup.name='LogoSign';logoGroup.visible=false;sign.add(logoGroup);
-const LOGO_W=5.6,LOGO_H=3.64,LOGO_Y=3.95;
-const logoSideMat=new THREE.MeshStandardMaterial({color:0xe8e2d2,roughness:.8});
+const LOGO_W=5.5,LOGO_H=LOGO_W*727/1206,LOGO_Y=3.95; /* panel keeps the artwork's exact aspect, no distortion */
+const logoSideMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.8});
 const logoPanel=new THREE.Mesh(new THREE.BoxGeometry(LOGO_W,LOGO_H,.16),logoSideMat);
 logoPanel.position.set(0,LOGO_Y,0);logoPanel.castShadow=logoPanel.receiveShadow=true;logoGroup.add(logoPanel);
-const logoFaceMat=new THREE.MeshStandardMaterial({map:logoTex.tex,roughness:.75});
+const logoFaceMat=new THREE.MeshStandardMaterial({map:logoTexture,roughness:.75});
 const logoFront=new THREE.Mesh(new THREE.PlaneGeometry(LOGO_W,LOGO_H),logoFaceMat);
 logoFront.position.set(0,LOGO_Y,.085);logoGroup.add(logoFront);
 const logoBack=new THREE.Mesh(new THREE.PlaneGeometry(LOGO_W,LOGO_H),logoFaceMat);
@@ -391,9 +355,6 @@ logoBack.position.set(0,LOGO_Y,-.085);logoBack.rotation.y=Math.PI;logoGroup.add(
 const logoPostMat=new THREE.MeshStandardMaterial({color:0x4c3524,roughness:.92});
 [-2.25,2.25].forEach(x=>{const p=new THREE.Mesh(new THREE.BoxGeometry(.34,LOGO_Y+LOGO_H/2-.2,.3),logoPostMat);
  p.position.set(x,(LOGO_Y+LOGO_H/2-.2)/2,-.16);p.castShadow=p.receiveShadow=true;logoGroup.add(p)});
-function logoColors(){const c=LOGO_COLORS[$('#logoColor').value];logoSideMat.color.set(c.side);logoPostMat.color.set(c.post);logoTex.redraw()}
-['#lTop','#lMid','#lBot'].forEach(sel=>$(sel).addEventListener('input',()=>logoTex.redraw()));
-$('#logoColor').addEventListener('input',logoColors);
 
 /* ---------- orbit ---------- */
 let theta=.3,phi=1.22,dist=11,tx=0,ty=3.5;
@@ -432,8 +393,8 @@ function setSign(v){if(!['directional','ranch','logo'].includes(state.sign))save
  $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(!['directional','ranch','logo'].includes(v))$('#plaque').value=savedPlaque[v];
  $('#plaque').style.textTransform=v==='map'?'uppercase':'none';
  tx=v==='directional'?.95:0;ty=v==='directional'?3.6:v==='ranch'?2.75:v==='logo'?3.1:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);if(v==='ranch')dist=Math.max(dist,innerWidth<640?19:12.5);if(v==='logo')dist=Math.max(dist,innerWidth<640?23:13);
- plaqueTex.redraw();ahuNameTex.redraw();ranchTex.redraw();logoTex.redraw();
- document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':v==='logo'?'KUALOA RANCH LOGO SIGN · PANEL ≈66"×44" · TWO POSTS · OVERALL ≈6\'-0" H':v==='ranch'?'RANCH HORSE SIGN · SLAB ≈42"×48" LIVE-EDGE · HORNS SPAN ≈60" · OVERALL ≈5\'-6" H':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
+ plaqueTex.redraw();ahuNameTex.redraw();ranchTex.redraw();
+ document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':v==='logo'?'KUALOA RANCH LOGO SIGN · PANEL ≈66"×40" · TWO POSTS · OVERALL ≈6\'-0" H':v==='ranch'?'RANCH HORSE SIGN · SLAB ≈42"×48" LIVE-EDGE · HORNS SPAN ≈60" · OVERALL ≈5\'-6" H':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
  history.replaceState(null,'','?sign='+v);
  toast(v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':v==='ranch'?'RANCH SIGN':v==='logo'?'LOGO SIGN':'DIRECTIONAL SIGN')}
 document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>setSign(b.dataset.sign));
@@ -454,22 +415,17 @@ $('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGr
  hidden.forEach(g=>g.removeFromParent());
  const name=state.sign==='logo'?'kualoa-logo-sign':state.sign==='ranch'?'kualoa-ranch-sign':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
  new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),name+'.glb');toast('GLB EXPORTED');hidden.forEach(g=>sign.add(g))},e=>{hidden.forEach(g=>sign.add(g));toast('GLB ERROR')},{binary:true})};
-$('#svg').onclick=()=>{if(state.sign==='logo'){
- const c=LOGO_COLORS[$('#logoColor').value];
- const esc=t=>(t||'').toUpperCase().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const top=esc($('#lTop').value||'KUALOA'),mid=esc($('#lMid').value||'RANCH'),bot=esc($('#lBot').value||'').split('').join('  ');
+$('#svg').onclick=async()=>{if(state.sign==='logo'){
+ /* embed the supplied artwork file itself, byte-for-byte, no redraw */
+ const buf=await (await fetch(LOGO_SRC)).arrayBuffer();
+ let bin='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ const dataUri='data:image/jpeg;base64,'+btoa(bin);
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="800" height="620" viewBox="0 0 800 620">'
   +'<rect width="100%" height="100%" fill="#e9e2d2"/>'
   +'<rect x="150" y="470" width="26" height="140" fill="#4c3524"/><rect x="624" y="470" width="26" height="140" fill="#4c3524"/>'
-  +'<rect x="40" y="30" width="720" height="468" fill="'+c.bg+'" stroke="'+c.fg+'" stroke-width="4"/>'
-  +'<text x="400" y="168" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="118" fill="'+c.fg+'">'+top+'</text>'
-  +'<rect x="84" y="212" width="238" height="5" fill="'+c.fg+'"/><rect x="478" y="212" width="238" height="5" fill="'+c.fg+'"/>'
-  +'<path d="'+islandPath(322,138,156,82)+'" fill="'+c.fg+'"/>'
-  +'<path d="M362 220 Q368 188 374 168" fill="none" stroke="'+c.fg+'" stroke-width="5" stroke-linecap="round"/>'
-  +'<path d="M374 168 Q348 148 330 156 M374 168 Q362 142 344 140 M374 168 Q380 140 398 138 M374 168 Q398 148 414 156" fill="none" stroke="'+c.fg+'" stroke-width="4" stroke-linecap="round"/>'
-  +'<text x="400" y="352" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="118" fill="'+c.fg+'">'+mid+'</text>'
-  +'<text x="400" y="442" text-anchor="middle" font-family="Georgia,serif" font-weight="600" font-size="40" fill="'+c.fg+'">'+bot+'</text>'
-  +'<text x="400" y="612" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555">Kualoa Ranch logo sign · panel ≈66″×44″ · overall ≈6′-0″</text></svg>';
+  +'<rect x="40" y="30" width="720" height="434" fill="#ffffff"/>'
+  +'<image x="40" y="30" width="720" height="434" href="'+dataUri+'"/>'
+  +'<text x="400" y="612" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555">Kualoa Ranch logo sign \u00b7 panel \u224866\u2033\u00d740\u2033 \u00b7 overall \u22486\u2032-0\u2033 \u00b7 supplied artwork embedded exactly</text></svg>';
  dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-logo-sign.svg');toast('SVG EXPORTED');return}
  if(state.sign==='ranch'){
  const top=($('#rTop').value||'KUALOA').toUpperCase().replace(/[<>&"]/g,'').split('').join(' ');
