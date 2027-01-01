@@ -14,7 +14,7 @@ button{cursor:pointer}button.on{background:#ffaa00;color:#111;border-color:#ffaa
 #plaque{width:130px;text-transform:uppercase;font-family:Orbitron;letter-spacing:.08em}
 label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 #collapse{margin-left:auto;min-width:44px}
-#t1,#t2{width:150px;text-transform:uppercase}#dirPresets button{font-size:13px;padding:6px 8px}
+#t1,#t2,#rTop,#rBot{width:150px;text-transform:uppercase}#dirPresets button{font-size:13px;padding:6px 8px}
 #panel.collapsed{display:none}
 .gridbg{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 47px,#00f0ff10 48px),repeating-linear-gradient(90deg,transparent 0 47px,#00f0ff10 48px)}
 #toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#071224;border:1px solid #ffaa00;color:#ffaa00;padding:6px 12px;font-family:"Share Tech Mono";font-size:12px;opacity:0;transition:.3s;pointer-events:none}
@@ -23,7 +23,7 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 <div id="app"></div><div class="gridbg"></div>
 <header><div><h1>KUALOA <span>SIGNS</span></h1><div class="sub">JP EAST DOCK CONCEPT · 2'-0" W × 7'-0" H · MAP 2'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"</div></div><div class="sub" id="stat">READY</div></header>
 <div id="toast"></div>
-<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="14">
+<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><button data-sign="ranch">Ranch</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="14">
 <span style="flex:1"></span>
 <button id="png">⬇ PNG</button><button id="svg">⬇ SVG</button><button id="glb">⬇ GLB</button>
 <button id="collapse" aria-label="Collapse controls">▾</button></div>
@@ -31,6 +31,7 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 <div class="row" id="mapRow2"><label>ARROW</label><span id="arrows" class="row"></span>
 </div><div class="row" id="dirRow1" style="display:none"><label>PRESET</label><span id="dirPresets" class="row"></span></div>
 <div class="row" id="dirRow2" style="display:none"><label>BOARD 1</label><input id="t1" value="SHOWERS" maxlength="18"><label>BOARD 2</label><input id="t2" value="" maxlength="18" placeholder="ROOMS"><label>SHAPE</label><select id="dirShape"><option value="right">Arrow right →</option><option value="left">Arrow left ←</option><option value="rect">Rectangular</option></select><button id="sway" class="on">Sway</button><button id="dirDisc" class="on">Disc</button></div>
+<div class="row" id="ranchRow" style="display:none"><label>TOP</label><input id="rTop" value="KUALOA" maxlength="14"><label>BOTTOM</label><input id="rBot" value="RANCH" maxlength="14"><button id="ranchHorse" class="on">Horse</button><button id="ranchHorns" class="on">Horns</button></div>
 <div class="row"><label>SCENE</label><button data-scene="ranch" class="on">Ranch</button><button data-scene="studio">Studio</button><button data-scene="night">Night</button>
 <button id="spin">⟳ Spin</button><button id="front">Front view</button>
 </div></div></div>
@@ -246,14 +247,14 @@ function chain(x,yTop,yBot,parent){
 function buildDir(){
  while(dirGroup.children.length)dirGroup.remove(dirGroup.children[0]);hangers=[];
  dirGroup.add(dirBox(1/3,POST_H,1/3,dirPostMat,0,POST_H/2,0));
- dirGroup.add(dirBox(3.5,.42,.3,dirPostMat,1.42,ARM_Y+.21,0));
- [[0,ARM_Y+.21],[3.05,ARM_Y+.21]].forEach(pt=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.4,12),darkMetal);
+ dirGroup.add(dirBox(3.9,.42,.3,dirPostMat,1.62,ARM_Y+.21,0));
+ [[0,ARM_Y+.21],[3.35,ARM_Y+.21]].forEach(pt=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.4,12),darkMetal);
   b.rotation.x=Math.PI/2;b.position.set(pt[0],pt[1],0);dirGroup.add(b)});
  const shape=$('#dirShape').value,texts=[$('#t1').value.trim()||'SHOWERS'];
  if($('#t2').value.trim())texts.push($('#t2').value.trim());
  let hangY=ARM_Y;
  texts.forEach(text=>{
-  const pivot=new THREE.Group();pivot.position.set(1.55,hangY,0);dirGroup.add(pivot);hangers.push(pivot);
+  const pivot=new THREE.Group();pivot.position.set(1.88,hangY,0);dirGroup.add(pivot);hangers.push(pivot);
   const boardY=-(.34+BOARD_H/2);
   const board=makeBoard(text,shape);board.position.y=boardY;pivot.add(board);
   chain(-BOARD_W*.32,0,boardY+BOARD_H/2+.06,pivot);
@@ -274,6 +275,87 @@ DIR_PRESETS.forEach(pr=>{const b=document.createElement('button');b.textContent=
 $('#sway').onclick=e=>{swayOn=!swayOn;e.target.classList.toggle('on',swayOn)};
 $('#dirDisc').onclick=e=>{e.target.classList.toggle('on');buildDir()};
 buildDir();
+
+/* ---------- ranch sign: live-edge slab + longhorns + painted horse (Andy's photo) ---------- */
+/* Horse head profile facing left, normalized 0..1 box; shared by canvas texture + SVG export. */
+const HORSE_HEAD=[[.47,.02],[.51,.13],[.545,.03],[.575,.14],[.63,.20],[.72,.34],[.78,.55],[.76,.80],[.70,.98],[.50,.90],[.44,.72],[.38,.66],[.27,.67],[.16,.63],[.10,.55],[.13,.45],[.24,.30],[.38,.14],[.44,.09]];
+const HORSE_MANE=[[.53,.06],[.63,.18],[.73,.34],[.79,.56],[.76,.82],[.70,.98],[.63,.80],[.66,.62],[.58,.66],[.60,.46],[.52,.50],[.55,.30],[.49,.34],[.52,.16]];
+function horsePath(pts,x0,y0,w,h){return pts.map(([px,py],i)=>(i?'L':'M')+(x0+px*w).toFixed(1)+' '+(y0+py*h).toFixed(1)).join(' ')+' Z'}
+function drawHorse(g,x0,y0,w,h){
+ const poly=pts=>{g.beginPath();pts.forEach(([px,py],i)=>i?g.lineTo(x0+px*w,y0+py*h):g.moveTo(x0+px*w,y0+py*h));g.closePath()};
+ g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6;g.shadowOffsetY=4;
+ poly(HORSE_HEAD);g.fillStyle='#f2efe8';g.fill();g.restore();
+ poly(HORSE_MANE);g.fillStyle='#1c1a18';g.fill();
+ /* forelock */
+ poly([[.44,.08],[.55,.05],[.54,.20],[.47,.16],[.45,.24],[.42,.15]]);g.fillStyle='#1c1a18';g.fill();
+ /* eye, nostril, mouth, jaw shading */
+ g.fillStyle='#1c1a18';g.beginPath();g.ellipse(x0+.40*w,y0+.34*h,w*.022,h*.016,-.3,0,7);g.fill();
+ g.beginPath();g.ellipse(x0+.17*w,y0+.56*h,w*.020,h*.026,.5,0,7);g.fill();
+ g.strokeStyle='rgba(28,26,24,.75)';g.lineWidth=Math.max(3,w*.008);g.lineCap='round';
+ g.beginPath();g.moveTo(x0+.13*w,y0+.62*h);g.quadraticCurveTo(x0+.22*w,y0+.65*h,x0+.30*w,y0+.64*h);g.stroke();
+ g.strokeStyle='rgba(120,110,95,.5)';g.beginPath();g.moveTo(x0+.34*w,y0+.66*h);g.quadraticCurveTo(x0+.46*w,y0+.60*h,x0+.50*w,y0+.46*h);g.stroke();
+ g.beginPath();g.moveTo(x0+.24*w,y0+.30*h);g.quadraticCurveTo(x0+.34*w,y0+.42*h,x0+.30*w,y0+.55*h);g.stroke()}
+const ranchTex=canvasTex(1024,1170,(g,w,h)=>{
+ const grad=g.createLinearGradient(0,0,w,0);grad.addColorStop(0,'#7d6248');grad.addColorStop(.5,'#93765a');grad.addColorStop(1,'#75593f');
+ g.fillStyle=grad;g.fillRect(0,0,w,h);
+ for(let i=0;i<220;i++){const x=Math.random()*w;g.strokeStyle=Math.random()<.5?'rgba(70,50,32,.35)':'rgba(190,160,125,.30)';
+  g.lineWidth=1+Math.random()*3;g.beginPath();g.moveTo(x,0);
+  for(let y=0;y<=h;y+=64)g.lineTo(x+Math.sin(y*.01+i)*7,y);g.stroke()}
+ for(let i=0;i<26;i++){const x=Math.random()*w,y=Math.random()*h;g.strokeStyle='rgba(60,42,26,.5)';g.lineWidth=2;
+  g.beginPath();g.ellipse(x,y,6+Math.random()*16,14+Math.random()*30,0,0,7);g.stroke()}
+ g.globalAlpha=.13;for(let i=0;i<1600;i++){g.fillStyle=Math.random()<.5?'#000':'#e8dcc4';g.fillRect(Math.random()*w,Math.random()*h,3,2)}g.globalAlpha=1;
+ const word=(txt,cy,maxW)=>{let fs=210;const t=(txt||'').toUpperCase().split('').join(' ');
+  do{g.font='700 '+fs+'px Georgia,"Times New Roman",serif';fs-=8}while(g.measureText(t).width>maxW&&fs>40);
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(40,26,14,.55)';g.fillText(t,w/2+5,cy+6);
+  g.fillStyle='#f5f1e6';g.fillText(t,w/2,cy)};
+ word($('#rTop').value,h*.135,w*.92);
+ if($('#ranchHorse').classList.contains('on'))drawHorse(g,w*.16,h*.27,w*.68,h*.46);
+ word($('#rBot').value,h*.875,w*.92);
+ g.globalCompositeOperation='destination-out';
+ for(let i=0;i<500;i++){g.globalAlpha=Math.random()*.35;g.fillRect(Math.random()*w,Math.random()*h,2+Math.random()*6,1+Math.random()*3)}
+ g.globalCompositeOperation='source-over';g.globalAlpha=1});
+const ranchGroup=new THREE.Group();ranchGroup.name='RanchSign';ranchGroup.visible=false;sign.add(ranchGroup);
+const SLAB_W=3.5,SLAB_H=4,SLAB_Y=.85;
+function slabShape(){const sh=new THREE.Shape(),pts=[];
+ const wave=(t,a,b)=>Math.sin(t*17.3)*a+Math.sin(t*41.7+2)*b;
+ for(let i=0;i<=14;i++){const t=i/14;pts.push([-SLAB_W/2+t*SLAB_W,SLAB_H+wave(t,.045,.02)])}
+ for(let i=1;i<=16;i++){const t=i/16;pts.push([SLAB_W/2+wave(t,.06,.025),SLAB_H-t*SLAB_H])}
+ for(let i=1;i<=14;i++){const t=i/14;pts.push([SLAB_W/2-t*SLAB_W,wave(t,.05,.02)])}
+ for(let i=1;i<16;i++){const t=i/16;pts.push([-SLAB_W/2+wave(t,.06,.025),t*SLAB_H])}
+ pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));sh.closePath();return sh}
+const slabSh=slabShape();
+const slabSide=new THREE.MeshStandardMaterial({color:0x6b5138,roughness:.95});
+const slab=new THREE.Mesh(new THREE.ExtrudeGeometry(slabSh,{depth:.16,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:1}),slabSide);
+slab.position.set(0,SLAB_Y,-.08);slab.castShadow=slab.receiveShadow=true;ranchGroup.add(slab);
+ranchTex.tex.repeat.set(1/(SLAB_W+.16),1/(SLAB_H+.12));ranchTex.tex.offset.set(.5,-.015);
+const slabFace=new THREE.Mesh(new THREE.ShapeGeometry(slabSh),new THREE.MeshStandardMaterial({map:ranchTex.tex,roughness:.92}));
+slabFace.position.set(0,SLAB_Y,.105);ranchGroup.add(slabFace);
+const slabBack=new THREE.Mesh(new THREE.ShapeGeometry(slabSh),new THREE.MeshStandardMaterial({map:dirPostTex,roughness:.95}));
+slabBack.position.set(0,SLAB_Y,-.105);slabBack.rotation.y=Math.PI;ranchGroup.add(slabBack);
+[-1,1].forEach(x=>{const p=dirBox(.34,1.15,.3,dirPostMat,x,.55,-.05);ranchGroup.add(p)});
+/* longhorns across the top */
+const hornGroup=new THREE.Group();ranchGroup.add(hornGroup);
+const hornMat=new THREE.MeshStandardMaterial({color:0x7a6a55,roughness:.75});
+const hornDark=new THREE.MeshStandardMaterial({color:0x4a3d2e,roughness:.85});
+[-1,1].forEach(side=>{
+ const curve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(side*.12,SLAB_Y+SLAB_H+.10,.02),
+  new THREE.Vector3(side*.85,SLAB_Y+SLAB_H+.16,.05),
+  new THREE.Vector3(side*1.65,SLAB_Y+SLAB_H+.10,.06),
+  new THREE.Vector3(side*2.25,SLAB_Y+SLAB_H+.22,.06),
+  new THREE.Vector3(side*2.55,SLAB_Y+SLAB_H+.48,.06)]);
+ const horn=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.085,10),hornMat);
+ horn.castShadow=true;hornGroup.add(horn);
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.07,.42,10),hornDark);
+ tip.position.set(side*2.62,SLAB_Y+SLAB_H+.58,.06);tip.rotation.z=side*-.55;tip.castShadow=true;hornGroup.add(tip);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,.34,12),hornDark);
+ base.rotation.z=Math.PI/2;base.position.set(side*.28,SLAB_Y+SLAB_H+.11,.03);hornGroup.add(base)});
+const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.55,12),new THREE.MeshStandardMaterial({color:0x3c2f22,roughness:.9}));
+wrap.rotation.z=Math.PI/2;wrap.position.set(0,SLAB_Y+SLAB_H+.11,.03);wrap.castShadow=true;hornGroup.add(wrap);
+['#rTop','#rBot'].forEach(sel=>$(sel).addEventListener('input',()=>ranchTex.redraw()));
+$('#ranchHorse').onclick=e=>{e.target.classList.toggle('on');ranchTex.redraw()};
+$('#ranchHorns').onclick=e=>{e.target.classList.toggle('on');hornGroup.visible=e.target.classList.contains('on')};
+
 /* ---------- orbit ---------- */
 let theta=.3,phi=1.22,dist=11,tx=0,ty=3.5;
 function cam(){camera.position.set(tx+dist*Math.sin(phi)*Math.sin(theta),ty+dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(tx,ty,0)}
@@ -299,20 +381,21 @@ function setVariant(v){state.variant=v;document.querySelectorAll('[data-variant]
  plaqueTex.redraw();arrowTex.redraw();toast(v==='alt'?'ALTERNATE COLOR WAYFARER':'JP1 VERSION')}
 document.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>setVariant(b.dataset.variant));
 document.fonts.ready.then(()=>{plaqueTex.redraw();ahuNameTex.redraw()});
-let savedPlaque={map:'East Dock',ahu:'Kualoa',directional:''};
-function setSign(v){if(state.sign!=='directional')savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
+let savedPlaque={map:'East Dock',ahu:'Kualoa',directional:'',ranch:''};
+function setSign(v){if(!['directional','ranch'].includes(state.sign))savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
  document.querySelectorAll('[data-sign]').forEach(x=>x.classList.toggle('on',x.dataset.sign===v));
- mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';dirGroup.visible=v==='directional';post.visible=v!=='directional';
+ mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';dirGroup.visible=v==='directional';ranchGroup.visible=v==='ranch';post.visible=v==='map'||v==='ahu';
  $('#mapRow1').style.display=$('#mapRow2').style.display=v==='map'?'':'none';
  $('#dirRow1').style.display=$('#dirRow2').style.display=v==='directional'?'':'none';
- $('#plaqueLabel').style.display=$('#plaque').style.display=v==='directional'?'none':'';
- $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(v!=='directional')$('#plaque').value=savedPlaque[v];
+ $('#ranchRow').style.display=v==='ranch'?'':'none';
+ $('#plaqueLabel').style.display=$('#plaque').style.display=['directional','ranch'].includes(v)?'none':'';
+ $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(!['directional','ranch'].includes(v))$('#plaque').value=savedPlaque[v];
  $('#plaque').style.textTransform=v==='map'?'uppercase':'none';
- tx=v==='directional'?.7:0;ty=v==='directional'?3.6:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);
- plaqueTex.redraw();ahuNameTex.redraw();
- document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
+ tx=v==='directional'?.95:0;ty=v==='directional'?3.6:v==='ranch'?2.75:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);if(v==='ranch')dist=Math.max(dist,innerWidth<640?19:12.5);
+ plaqueTex.redraw();ahuNameTex.redraw();ranchTex.redraw();
+ document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':v==='ranch'?'RANCH HORSE SIGN · SLAB ≈42"×48" LIVE-EDGE · HORNS SPAN ≈60" · OVERALL ≈5\'-6" H':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
  history.replaceState(null,'','?sign='+v);
- toast(v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':'DIRECTIONAL SIGN')}
+ toast(v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':v==='ranch'?'RANCH SIGN':'DIRECTIONAL SIGN')}
 document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>setSign(b.dataset.sign));
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('on',x===b));state.scene=b.dataset.scene;
  if(state.scene==='ranch'){scene.background.set(0x9fd4e8);scene.fog.color.set(0x9fd4e8);ground.visible=backdrop.visible=true;sun.intensity=2.6}
@@ -320,32 +403,53 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.que
  if(state.scene==='night'){scene.background.set(0x050911);scene.fog.color.set(0x050911);ground.visible=backdrop.visible=true;ground.material.color.set(0x1d4423);sun.intensity=.7}
  if(state.scene==='ranch')ground.material.color.set(0x4d8f3a)});
 $('#spin').onclick=e=>{state.spin=!state.spin;e.target.classList.toggle('on',state.spin)};
-$('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='directional'?13.5:11};
+$('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='directional'?13.5:state.sign==='ranch'?(innerWidth<640?19:12.5):11};
 $('#collapse').onclick=e=>{const p=$('#panel');p.classList.toggle('collapsed');e.target.textContent=p.classList.contains('collapsed')?'▴':'▾'};
 /* ---------- exports ---------- */
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
-$('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGroup};
+$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='ranch'?'kualoa-ranch-sign.png':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
+$('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGroup,ranch:ranchGroup};
  const hidden=Object.entries(groups).filter(([k])=>k!==state.sign).map(([,g])=>g);
- if(state.sign==='directional')hidden.push(post);
+ if(['directional','ranch'].includes(state.sign))hidden.push(post);
  hidden.forEach(g=>g.removeFromParent());
- const name=state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
+ const name=state.sign==='ranch'?'kualoa-ranch-sign':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
  new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),name+'.glb');toast('GLB EXPORTED');hidden.forEach(g=>sign.add(g))},e=>{hidden.forEach(g=>sign.add(g));toast('GLB ERROR')},{binary:true})};
-$('#svg').onclick=()=>{if(state.sign==='directional'){
+$('#svg').onclick=()=>{if(state.sign==='ranch'){
+ const top=($('#rTop').value||'KUALOA').toUpperCase().replace(/[<>&"]/g,'').split('').join(' ');
+ const bot=($('#rBot').value||'RANCH').toUpperCase().replace(/[<>&"]/g,'').split('').join(' ');
+ const horse=$('#ranchHorse').classList.contains('on')
+  ?'<path d="'+horsePath(HORSE_HEAD,150,250,300,330)+'" fill="#f2efe8"/>'
+   +'<path d="'+horsePath(HORSE_MANE,150,250,300,330)+'" fill="#1c1a18"/>'
+   +'<ellipse cx="270" cy="362" rx="7" ry="5" fill="#1c1a18"/><ellipse cx="201" cy="435" rx="6" ry="9" fill="#1c1a18"/>':'';
+ const horns=$('#ranchHorns').classList.contains('on')
+  ?'<path d="M300 118 C200 96 110 104 44 140" fill="none" stroke="#7a6a55" stroke-width="17" stroke-linecap="round"/>'
+   +'<path d="M300 118 C400 96 490 104 556 140" fill="none" stroke="#7a6a55" stroke-width="17" stroke-linecap="round"/>'
+   +'<rect x="272" y="104" width="56" height="28" rx="8" fill="#3c2f22"/>':'';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="760" viewBox="0 0 600 760">'
+  +'<rect width="100%" height="100%" fill="#e9e2d2"/>'
+  +'<rect x="205" y="640" width="34" height="110" fill="#4c3524"/><rect x="361" y="640" width="34" height="110" fill="#4c3524"/>'
+  +'<path d="M118 128 Q180 112 300 122 Q430 110 482 130 Q496 300 484 470 Q494 600 478 656 Q380 672 300 660 Q190 674 122 654 Q106 470 116 320 Q104 200 118 128 Z" fill="#86684c" stroke="#5d4630" stroke-width="5"/>'
+  +horns
+  +'<text x="300" y="205" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="64" fill="#f5f1e6">'+top+'</text>'
+  +horse
+  +'<text x="300" y="632" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="64" fill="#f5f1e6">'+bot+'</text>'
+  +'<text x="300" y="752" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555">Kualoa ranch horse sign · slab ≈42″×48″ · horns span ≈60″ · overall ≈5′-6″</text></svg>';
+ dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-ranch-sign.svg');toast('SVG EXPORTED');return}
+ if(state.sign==='directional'){
  const shape=$('#dirShape').value,texts=[$('#t1').value.trim()||'SHOWERS'];if($('#t2').value.trim())texts.push($('#t2').value.trim());
  let boards='';
  texts.forEach((t,i)=>{const y=95+i*105;
-  const pts=shape==='rect'?'90,'+y+' 390,'+y+' 390,'+(y+75)+' 90,'+(y+75)
-   :shape==='right'?'90,'+y+' 348,'+y+' 390,'+(y+37)+' 348,'+(y+75)+' 90,'+(y+75)
-   :'132,'+y+' 390,'+y+' 390,'+(y+75)+' 132,'+(y+75)+' 90,'+(y+37);
-  boards+='<line x1="150" y1="'+(y-28)+'" x2="150" y2="'+y+'" stroke="#444" stroke-width="3"/><line x1="330" y1="'+(y-28)+'" x2="330" y2="'+y+'" stroke="#444" stroke-width="3"/>'
+  const pts=shape==='rect'?'125,'+y+' 425,'+y+' 425,'+(y+75)+' 125,'+(y+75)
+   :shape==='right'?'125,'+y+' 383,'+y+' 425,'+(y+37)+' 383,'+(y+75)+' 125,'+(y+75)
+   :'167,'+y+' 425,'+y+' 425,'+(y+75)+' 167,'+(y+75)+' 125,'+(y+37);
+  boards+='<line x1="185" y1="'+(y-28)+'" x2="185" y2="'+y+'" stroke="#444" stroke-width="3"/><line x1="365" y1="'+(y-28)+'" x2="365" y2="'+y+'" stroke="#444" stroke-width="3"/>'
    +'<polygon points="'+pts+'" fill="#4a3423" stroke="#2c1c10" stroke-width="3"/>'
-   +'<text x="'+(shape==='left'?258:222)+'" y="'+(y+50)+'" text-anchor="middle" font-family="Arial Black,Impact" font-size="42" letter-spacing="4" fill="#f4efe2">'+t.toUpperCase().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'});
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="900" viewBox="0 0 420 900">'
+   +'<text x="'+(shape==='left'?293:257)+'" y="'+(y+50)+'" text-anchor="middle" font-family="Arial Black,Impact" font-size="42" letter-spacing="4" fill="#f4efe2">'+t.toUpperCase().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'});
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="460" height="900" viewBox="0 0 460 900">'
   +'<rect width="100%" height="100%" fill="#e9e2d2"/>'
-  +'<rect x="34" y="30" width="34" height="840" fill="#4c3524"/><rect x="20" y="30" width="380" height="42" fill="#4c3524"/>'
+  +'<rect x="34" y="30" width="34" height="840" fill="#4c3524"/><rect x="20" y="30" width="420" height="42" fill="#4c3524"/>'
   +boards
-  +'<text x="210" y="895" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555">Kualoa directional sign · overall ≈7′-6″ · board ≈32″×7½″</text></svg>';
+  +'<text x="230" y="895" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555">Kualoa directional sign · overall ≈7′-6″ · board ≈32″×7½″</text></svg>';
  dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg');toast('SVG EXPORTED');return}
  if(state.sign==='ahu'){
  const name=($('#plaque').value||'Kualoa').replace(/[<>&"]/g,'');
@@ -374,6 +478,6 @@ $('#svg').onclick=()=>{if(state.sign==='directional'){
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();hangers.forEach((h,i)=>{h.rotation.z=swayOn&&state.sign==='directional'?Math.sin(t*1.1+i*.7)*.022:0;h.rotation.x=swayOn&&state.sign==='directional'?Math.sin(t*.83+i)*.014:0});if(state.spin&&!drag)theta+=.006;cam();renderer.render(scene,camera)}
-cam();loop();$('#stat').textContent='READY · 3 SIGN TYPES';
-const _q=new URLSearchParams(location.search).get('sign');if(['map','ahu','directional'].includes(_q)&&_q!=='map')setSign(_q);window.__signsReady=true;
+cam();loop();$('#stat').textContent='READY · 4 SIGN TYPES';
+const _q=new URLSearchParams(location.search).get('sign');if(['map','ahu','directional','ranch'].includes(_q)&&_q!=='map')setSign(_q);window.__signsReady=true;
 </script></body></html>

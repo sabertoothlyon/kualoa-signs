@@ -24,10 +24,12 @@ Live: https://sabertoothlyon.github.io/kualoa-signs/
 
 ## Sign types (one studio page)
 
-Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`.
+Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`.
 
 - **Map sign** — JP East Dock concept above.
 - **Ahupua‘a** — brown cairn panel + name plate.
 - **Directional** — Secret Island hanging sign from Andy's photos: brown 4"×4" post + crossarm (≈3'-6"), chain-hung board(s) ≈32"×7½" with white distressed stencil lettering, arrow right/left or rectangular, 1–2 editable boards with presets (Showers, Changing Rooms, Restrooms, Beach, Dock, Secret Island), sway toggle, optional round Secret Island Aloha disc. Overall ≈7'-6" (estimated from photos). PNG/SVG/GLB exports; GLB in feet.
+
+- **Ranch** — KUALOA RANCH horse sign from Andy's photo: live-edge weathered wood slab ≈42"×48", longhorns mounted across the top (span ≈60"), white serif KUALOA / RANCH lettering (editable), painted white horse head with black mane (toggle), horns toggle, two short posts. Overall ≈5'-6" high (estimated from photo). PNG/SVG/GLB exports; GLB in feet.
 
 `directional.html` redirects to `?sign=directional`.
