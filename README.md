@@ -24,7 +24,7 @@ Live: https://sabertoothlyon.github.io/kualoa-signs/
 
 ## Sign types (one studio page)
 
-Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`, `?sign=private`, `?sign=no`, `?sign=kapu`.
+Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`, `?sign=private`, `?sign=no`, `?sign=kapu`, `?sign=address`.
 
 - **Map sign** — JP East Dock concept above.
 - **Ahupua‘a** — brown cairn panel + name plate.
@@ -40,3 +40,5 @@ Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`
 
 - **No** — prohibition sign from Andy's photo: rounded panel ≈36"×19", maroon border/lettering (green variant), pale blue-white face with faint pink tropical leaf pattern, giant editable big word (default NO) + up to 3 stacked lines, presets No Stopping/Standing/Parking, No Trespassing, No Swimming, No Fishing, No Drones, screws, weathered pointed-top post, overall ≈4'-6" high (estimated). PNG/SVG/GLB exports.
 - **Kapu** — KAPU sign from Andy's photo: upper rounded panel ≈43"×26" thick red border, huge red italic serif KAPU / PRIVATE PROPERTY / No Trespassing (all editable), lower panel ≈32"×15" NO TRESPASSING / VIOLATORS WILL BE PROSECUTED / Hawaii Revised Statutes §708-813, 708-814, 708-815 (editable, toggle), white pointed-top post, overall ≈5'-9" high (estimated). PNG/SVG/GLB exports.
+
+- **Address** — address number sign from Andy's photo: rectangular panel ≈31"×15", red with white border/frame (green/blue/black variants), bold white editable number/text (default 49-345), double-sided toggle, single white center post, overall ≈4'-0" high (estimated). PNG/SVG/GLB exports.
