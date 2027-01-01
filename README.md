@@ -21,3 +21,13 @@ Drag orbit, pinch/scroll zoom, ranch / studio / night scenes, spin, front view.
 Export **PNG**, **SVG** (240×840 units = 24"×84" at 0.1" per unit), or **GLB** (sign group only, feet units, for KDLP / Three.js).
 
 Live: https://sabertoothlyon.github.io/kualoa-signs/
+
+## Sign types (one studio page)
+
+Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`.
+
+- **Map sign** — JP East Dock concept above.
+- **Ahupua‘a** — brown cairn panel + name plate.
+- **Directional** — Secret Island hanging sign from Andy's photos: brown 4"×4" post + crossarm (≈3'-6"), chain-hung board(s) ≈32"×7½" with white distressed stencil lettering, arrow right/left or rectangular, 1–2 editable boards with presets (Showers, Changing Rooms, Restrooms, Beach, Dock, Secret Island), sway toggle, optional round Secret Island Aloha disc. Overall ≈7'-6" (estimated from photos). PNG/SVG/GLB exports; GLB in feet.
+
+`directional.html` redirects to `?sign=directional`.

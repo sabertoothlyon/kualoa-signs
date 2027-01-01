@@ -14,6 +14,7 @@ button{cursor:pointer}button.on{background:#ffaa00;color:#111;border-color:#ffaa
 #plaque{width:130px;text-transform:uppercase;font-family:Orbitron;letter-spacing:.08em}
 label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 #collapse{margin-left:auto;min-width:44px}
+#t1,#t2{width:150px;text-transform:uppercase}#dirPresets button{font-size:13px;padding:6px 8px}
 #panel.collapsed{display:none}
 .gridbg{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 47px,#00f0ff10 48px),repeating-linear-gradient(90deg,transparent 0 47px,#00f0ff10 48px)}
 #toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#071224;border:1px solid #ffaa00;color:#ffaa00;padding:6px 12px;font-family:"Share Tech Mono";font-size:12px;opacity:0;transition:.3s;pointer-events:none}
@@ -22,13 +23,15 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 <div id="app"></div><div class="gridbg"></div>
 <header><div><h1>KUALOA <span>SIGNS</span></h1><div class="sub">JP EAST DOCK CONCEPT · 2'-0" W × 7'-0" H · MAP 2'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"</div></div><div class="sub" id="stat">READY</div></header>
 <div id="toast"></div>
-<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="14">
+<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="14">
 <span style="flex:1"></span>
 <button id="png">⬇ PNG</button><button id="svg">⬇ SVG</button><button id="glb">⬇ GLB</button>
 <button id="collapse" aria-label="Collapse controls">▾</button></div>
 <div id="panel"><div class="row" id="mapRow1"><label>VARIANT</label><button data-variant="jp1" class="on">JP1</button><button data-variant="alt">Alternate color</button><label>ICON</label><span id="icons" class="row"></span></div>
 <div class="row" id="mapRow2"><label>ARROW</label><span id="arrows" class="row"></span>
-</div><div class="row"><label>SCENE</label><button data-scene="ranch" class="on">Ranch</button><button data-scene="studio">Studio</button><button data-scene="night">Night</button>
+</div><div class="row" id="dirRow1" style="display:none"><label>PRESET</label><span id="dirPresets" class="row"></span></div>
+<div class="row" id="dirRow2" style="display:none"><label>BOARD 1</label><input id="t1" value="SHOWERS" maxlength="18"><label>BOARD 2</label><input id="t2" value="" maxlength="18" placeholder="ROOMS"><label>SHAPE</label><select id="dirShape"><option value="right">Arrow right →</option><option value="left">Arrow left ←</option><option value="rect">Rectangular</option></select><button id="sway" class="on">Sway</button><button id="dirDisc" class="on">Disc</button></div>
+<div class="row"><label>SCENE</label><button data-scene="ranch" class="on">Ranch</button><button data-scene="studio">Studio</button><button data-scene="night">Night</button>
 <button id="spin">⟳ Spin</button><button id="front">Front view</button>
 </div></div></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
@@ -176,6 +179,101 @@ const ahuPlate=new THREE.Mesh(new THREE.BoxGeometry(2,1,.07),[ahuSideM,ahuSideM,
 ahuPlate.position.set(0,4.2,0);ahuPlate.castShadow=true;ahuGroup.add(ahuPlate);
 [[0,6.62],[0,4.88],[0,4.62],[0,3.78]].forEach(([x,y])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.05,12),boltM);b.rotation.x=Math.PI/2;b.position.set(x,y,.06);ahuGroup.add(b)});
 sign.add(ahuGroup);
+
+/* ---------- directional hanging sign (Secret Island style, from Andy's photos) ---------- */
+function woodCanvas(w,h,base,dark,light){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+ g.fillStyle=base;g.fillRect(0,0,w,h);
+ for(let i=0;i<140;i++){const y=Math.random()*h;g.strokeStyle=Math.random()<.5?dark:light;g.globalAlpha=.05+Math.random()*.16;g.lineWidth=1+Math.random()*3;
+  g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x*.02+i)*2+(Math.random()-.5)*2);g.stroke()}
+ g.globalAlpha=.12;for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'#000':'#fff';g.fillRect(Math.random()*w,Math.random()*h,2,1)}
+ g.globalAlpha=1;return cv}
+function boardTexture(text,shape){
+ const W=1024,H=240,cv=woodCanvas(W,H,'#4a3423','#2c1c10','#6d4e33'),g=cv.getContext('2d');
+ g.globalAlpha=.10;g.fillStyle='#cbb99e';for(let i=0;i<26;i++)g.fillRect(Math.random()*W,Math.random()*H,40+Math.random()*160,2+Math.random()*5);g.globalAlpha=1;
+ const label=(text||'').toUpperCase();let size=150;g.textAlign='center';g.textBaseline='middle';
+ const maxW=shape==='rect'?W*.88:W*.74,cx=shape==='right'?W*.44:shape==='left'?W*.56:W/2;
+ do{g.font='900 '+size+'px "Arial Black",Impact,sans-serif';size-=6}while(g.measureText(label.split('').join(' ')).width>maxW&&size>30);
+ g.fillStyle='rgba(0,0,0,.35)';g.fillText(label.split('').join(' '),cx+3,H/2+4);
+ g.fillStyle='#f4efe2';g.fillText(label.split('').join(' '),cx,H/2);
+ g.globalCompositeOperation='destination-out';for(let i=0;i<650;i++){g.globalAlpha=Math.random()*.5;g.fillRect(cx-maxW/2+Math.random()*maxW,H*.18+Math.random()*H*.64,2+Math.random()*5,1+Math.random()*3)}
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;return tx}
+function discTexture(){const S=512,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
+ g.fillStyle='#d9c49a';g.beginPath();g.arc(256,256,252,0,7);g.fill();
+ for(let i=0;i<70;i++){g.strokeStyle='rgba(120,90,50,.18)';g.beginPath();g.arc(256,256,30+i*3.2,Math.random()*3,Math.random()*3+2);g.stroke()}
+ g.strokeStyle='#3a2a18';g.lineWidth=5;g.beginPath();g.arc(256,256,238,0,7);g.stroke();
+ g.fillStyle='#3a2a18';g.textAlign='center';g.font='900 44px Georgia,serif';
+ g.fillText('SECRET ISLAND',256,108);g.font='900 52px Georgia,serif';g.fillText('ALOHA',256,448);
+ g.beginPath();g.moveTo(150,360);g.lineTo(262,180);g.lineTo(300,250);g.lineTo(372,360);g.closePath();
+ g.fillStyle='rgba(58,42,24,.85)';g.fill();g.strokeStyle='#3a2a18';g.lineWidth=6;
+ g.beginPath();g.moveTo(168,362);g.quadraticCurveTo(158,300,176,262);g.stroke();
+ for(let a=0;a<6;a++){const t=-.4-a*.42;g.beginPath();g.moveTo(176,262);g.quadraticCurveTo(176+Math.cos(t)*52,262+Math.sin(t)*40-16,176+Math.cos(t)*78,262+Math.sin(t)*52+18);g.stroke()}
+ g.beginPath();g.moveTo(120,378);g.quadraticCurveTo(200,362,280,378);g.quadraticCurveTo(340,390,398,378);g.stroke();
+ const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;return tx}
+const dirPostTex=new THREE.CanvasTexture(woodCanvas(256,512,'#4c3524','#2e1d11','#6a4c31'));
+dirPostTex.wrapS=dirPostTex.wrapT=THREE.RepeatWrapping;dirPostTex.colorSpace=THREE.SRGBColorSpace;
+const dirPostMat=new THREE.MeshStandardMaterial({map:dirPostTex,roughness:.92});
+const darkMetal=new THREE.MeshStandardMaterial({color:0x3a3a3c,roughness:.55,metalness:.75});
+const rustMetal=new THREE.MeshStandardMaterial({color:0x6e4a33,roughness:.8,metalness:.4});
+const dirGroup=new THREE.Group();dirGroup.name='DirectionalSign';dirGroup.visible=false;sign.add(dirGroup);
+let hangers=[],swayOn=true;
+const POST_H=7.5,ARM_Y=7.15,BOARD_W=32/12,BOARD_H=7.5/12;
+function dirBox(w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m}
+function boardShape(shape){const w=BOARD_W,h=BOARD_H,tip=.42,sh=new THREE.Shape();
+ if(shape==='rect'){sh.moveTo(-w/2,-h/2);sh.lineTo(w/2,-h/2);sh.lineTo(w/2,h/2);sh.lineTo(-w/2,h/2)}
+ else if(shape==='right'){sh.moveTo(-w/2,-h/2);sh.lineTo(w/2-tip,-h/2);sh.lineTo(w/2,0);sh.lineTo(w/2-tip,h/2);sh.lineTo(-w/2,h/2)}
+ else{sh.moveTo(w/2,-h/2);sh.lineTo(-w/2+tip,-h/2);sh.lineTo(-w/2,0);sh.lineTo(-w/2+tip,h/2);sh.lineTo(w/2,h/2)}
+ sh.closePath();return sh}
+function makeBoard(text,shape){
+ const grp=new THREE.Group(),sh=boardShape(shape);
+ const body=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.09,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1}),
+  new THREE.MeshStandardMaterial({map:dirPostTex,roughness:.95}));
+ body.position.z=-.045;body.castShadow=body.receiveShadow=true;grp.add(body);
+ const tex=boardTexture(text,shape);
+ tex.repeat.set(1/BOARD_W,1/BOARD_H);tex.offset.set(.5,.5);
+ const faceMat=new THREE.MeshStandardMaterial({map:tex,roughness:.9});
+ const front=new THREE.Mesh(new THREE.ShapeGeometry(sh),faceMat);front.position.z=.062;grp.add(front);
+ const back=new THREE.Mesh(new THREE.ShapeGeometry(sh),faceMat);back.position.z=-.062;back.rotation.y=Math.PI;grp.add(back);
+ [-BOARD_W*.32,BOARD_W*.32].forEach(x=>{const eye=new THREE.Mesh(new THREE.TorusGeometry(.045,.013,8,18),rustMetal);
+  eye.position.set(x,BOARD_H/2+.05,0);eye.castShadow=true;grp.add(eye)});
+ return grp}
+function chain(x,yTop,yBot,parent){
+ const len=yTop-yBot,n=Math.max(2,Math.round(len/.085));
+ for(let i=0;i<n;i++){const link=new THREE.Mesh(new THREE.TorusGeometry(.042,.012,8,16),i%3?darkMetal:rustMetal);
+  link.position.set(x,yTop-(i+.5)*(len/n),0);link.rotation.y=i%2?Math.PI/2:0;link.castShadow=true;parent.add(link)}
+ const hook=new THREE.Mesh(new THREE.TorusGeometry(.05,.014,8,18),rustMetal);
+ hook.position.set(x,yTop+.01,0);parent.add(hook)}
+function buildDir(){
+ while(dirGroup.children.length)dirGroup.remove(dirGroup.children[0]);hangers=[];
+ dirGroup.add(dirBox(1/3,POST_H,1/3,dirPostMat,0,POST_H/2,0));
+ dirGroup.add(dirBox(3.5,.42,.3,dirPostMat,1.42,ARM_Y+.21,0));
+ [[0,ARM_Y+.21],[3.05,ARM_Y+.21]].forEach(pt=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.4,12),darkMetal);
+  b.rotation.x=Math.PI/2;b.position.set(pt[0],pt[1],0);dirGroup.add(b)});
+ const shape=$('#dirShape').value,texts=[$('#t1').value.trim()||'SHOWERS'];
+ if($('#t2').value.trim())texts.push($('#t2').value.trim());
+ let hangY=ARM_Y;
+ texts.forEach(text=>{
+  const pivot=new THREE.Group();pivot.position.set(1.55,hangY,0);dirGroup.add(pivot);hangers.push(pivot);
+  const boardY=-(.34+BOARD_H/2);
+  const board=makeBoard(text,shape);board.position.y=boardY;pivot.add(board);
+  chain(-BOARD_W*.32,0,boardY+BOARD_H/2+.06,pivot);
+  chain( BOARD_W*.32,0,boardY+BOARD_H/2+.06,pivot);
+  hangY=hangY+boardY-BOARD_H/2-.06;});
+ if($('#dirDisc').classList.contains('on')){
+  const dgrp=new THREE.Group();
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.07,40),new THREE.MeshStandardMaterial({map:dirPostTex,roughness:.95}));
+  rim.rotation.x=Math.PI/2;rim.castShadow=true;dgrp.add(rim);
+  const dmat=new THREE.MeshStandardMaterial({map:discTexture(),roughness:.9});
+  const df=new THREE.Mesh(new THREE.CircleGeometry(.77,40),dmat);df.position.z=.04;dgrp.add(df);
+  const db=new THREE.Mesh(new THREE.CircleGeometry(.77,40),dmat);db.position.z=-.04;db.rotation.y=Math.PI;dgrp.add(db);
+  dgrp.position.set(0,3.1,.22);dirGroup.add(dgrp)}}
+const DIR_PRESETS=[['Showers','SHOWERS',''],['Changing Rooms','CHANGING','ROOMS'],['Restrooms','RESTROOMS',''],['Beach','BEACH',''],['Dock','DOCK',''],['Secret Island','SECRET','ISLAND']];
+DIR_PRESETS.forEach(pr=>{const b=document.createElement('button');b.textContent=pr[0];
+ b.onclick=()=>{$('#t1').value=pr[1];$('#t2').value=pr[2];buildDir()};$('#dirPresets').appendChild(b)});
+['#t1','#t2','#dirShape'].forEach(sel=>$(sel).addEventListener('input',buildDir));
+$('#sway').onclick=e=>{swayOn=!swayOn;e.target.classList.toggle('on',swayOn)};
+$('#dirDisc').onclick=e=>{e.target.classList.toggle('on');buildDir()};
+buildDir();
 /* ---------- orbit ---------- */
 let theta=.3,phi=1.22,dist=11,tx=0,ty=3.5;
 function cam(){camera.position.set(tx+dist*Math.sin(phi)*Math.sin(theta),ty+dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(tx,ty,0)}
@@ -201,16 +299,20 @@ function setVariant(v){state.variant=v;document.querySelectorAll('[data-variant]
  plaqueTex.redraw();arrowTex.redraw();toast(v==='alt'?'ALTERNATE COLOR WAYFARER':'JP1 VERSION')}
 document.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>setVariant(b.dataset.variant));
 document.fonts.ready.then(()=>{plaqueTex.redraw();ahuNameTex.redraw()});
-let savedPlaque={map:'East Dock',ahu:'Kualoa'};
-function setSign(v){savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
+let savedPlaque={map:'East Dock',ahu:'Kualoa',directional:''};
+function setSign(v){if(state.sign!=='directional')savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
  document.querySelectorAll('[data-sign]').forEach(x=>x.classList.toggle('on',x.dataset.sign===v));
- mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';
+ mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';dirGroup.visible=v==='directional';post.visible=v!=='directional';
  $('#mapRow1').style.display=$('#mapRow2').style.display=v==='map'?'':'none';
- $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';$('#plaque').value=savedPlaque[v];
+ $('#dirRow1').style.display=$('#dirRow2').style.display=v==='directional'?'':'none';
+ $('#plaqueLabel').style.display=$('#plaque').style.display=v==='directional'?'none':'';
+ $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(v!=='directional')$('#plaque').value=savedPlaque[v];
  $('#plaque').style.textTransform=v==='map'?'uppercase':'none';
+ tx=v==='directional'?.7:0;ty=v==='directional'?3.6:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);
  plaqueTex.redraw();ahuNameTex.redraw();
- document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"';
- toast(v==='map'?'MAP SIGN':'AHUPUA‘A SIGN')}
+ document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
+ history.replaceState(null,'','?sign='+v);
+ toast(v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':'DIRECTIONAL SIGN')}
 document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>setSign(b.dataset.sign));
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('on',x===b));state.scene=b.dataset.scene;
  if(state.scene==='ranch'){scene.background.set(0x9fd4e8);scene.fog.color.set(0x9fd4e8);ground.visible=backdrop.visible=true;sun.intensity=2.6}
@@ -218,13 +320,34 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.que
  if(state.scene==='night'){scene.background.set(0x050911);scene.fog.color.set(0x050911);ground.visible=backdrop.visible=true;ground.material.color.set(0x1d4423);sun.intensity=.7}
  if(state.scene==='ranch')ground.material.color.set(0x4d8f3a)});
 $('#spin').onclick=e=>{state.spin=!state.spin;e.target.classList.toggle('on',state.spin)};
-$('#front').onclick=()=>{theta=0;phi=1.25;dist=11};
+$('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='directional'?13.5:11};
 $('#collapse').onclick=e=>{const p=$('#panel');p.classList.toggle('collapsed');e.target.textContent=p.classList.contains('collapsed')?'▴':'▾'};
 /* ---------- exports ---------- */
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
-$('#glb').onclick=()=>{const hide=state.sign==='ahu'?mapGroup:ahuGroup;hide.removeFromParent();new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),(state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon)+'.glb');toast('GLB EXPORTED');sign.add(hide)},e=>{sign.add(hide);toast('GLB ERROR')},{binary:true})};
-$('#svg').onclick=()=>{if(state.sign==='ahu'){
+$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
+$('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGroup};
+ const hidden=Object.entries(groups).filter(([k])=>k!==state.sign).map(([,g])=>g);
+ if(state.sign==='directional')hidden.push(post);
+ hidden.forEach(g=>g.removeFromParent());
+ const name=state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
+ new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),name+'.glb');toast('GLB EXPORTED');hidden.forEach(g=>sign.add(g))},e=>{hidden.forEach(g=>sign.add(g));toast('GLB ERROR')},{binary:true})};
+$('#svg').onclick=()=>{if(state.sign==='directional'){
+ const shape=$('#dirShape').value,texts=[$('#t1').value.trim()||'SHOWERS'];if($('#t2').value.trim())texts.push($('#t2').value.trim());
+ let boards='';
+ texts.forEach((t,i)=>{const y=95+i*105;
+  const pts=shape==='rect'?'90,'+y+' 390,'+y+' 390,'+(y+75)+' 90,'+(y+75)
+   :shape==='right'?'90,'+y+' 348,'+y+' 390,'+(y+37)+' 348,'+(y+75)+' 90,'+(y+75)
+   :'132,'+y+' 390,'+y+' 390,'+(y+75)+' 132,'+(y+75)+' 90,'+(y+37);
+  boards+='<line x1="150" y1="'+(y-28)+'" x2="150" y2="'+y+'" stroke="#444" stroke-width="3"/><line x1="330" y1="'+(y-28)+'" x2="330" y2="'+y+'" stroke="#444" stroke-width="3"/>'
+   +'<polygon points="'+pts+'" fill="#4a3423" stroke="#2c1c10" stroke-width="3"/>'
+   +'<text x="'+(shape==='left'?258:222)+'" y="'+(y+50)+'" text-anchor="middle" font-family="Arial Black,Impact" font-size="42" letter-spacing="4" fill="#f4efe2">'+t.toUpperCase().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'});
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="420" height="900" viewBox="0 0 420 900">'
+  +'<rect width="100%" height="100%" fill="#e9e2d2"/>'
+  +'<rect x="34" y="30" width="34" height="840" fill="#4c3524"/><rect x="20" y="30" width="380" height="42" fill="#4c3524"/>'
+  +boards
+  +'<text x="210" y="895" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#555">Kualoa directional sign · overall ≈7′-6″ · board ≈32″×7½″</text></svg>';
+ dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg');toast('SVG EXPORTED');return}
+ if(state.sign==='ahu'){
  const name=($('#plaque').value||'Kualoa').replace(/[<>&"]/g,'');
  const ls=192/AHU_VB[2],stones=`<g transform="translate(${(24-AHU_VB[0]*ls).toFixed(2)} ${(58-AHU_VB[1]*ls).toFixed(2)}) scale(${ls.toFixed(5)})" fill="#fff" fill-rule="evenodd">${AHU_PATHS.map(d=>`<path d="${d}"/>`).join('')}</g>`;
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="840" viewBox="0 0 240 840"><!-- 1 unit = 0.1 inch: 24in wide x 84in (7ft) high -->
@@ -249,6 +372,8 @@ $('#svg').onclick=()=>{if(state.sign==='ahu'){
 <polygon points="${octPts}" fill="${alt?'#5b6b7a':'#f4f4f2'}" stroke="${alt?'#e8eef2':'#222'}" stroke-width="3"/>${arrow}</svg>`;
  dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-sign-'+state.variant+'-'+state.icon+'.svg');toast('SVG EXPORTED')};
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-function loop(){requestAnimationFrame(loop);if(state.spin&&!drag)theta+=.006;cam();renderer.render(scene,camera)}
-cam();loop();$('#stat').textContent='READY · '+Object.keys(ICONS).length+' ICONS';
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();hangers.forEach((h,i)=>{h.rotation.z=swayOn&&state.sign==='directional'?Math.sin(t*1.1+i*.7)*.022:0;h.rotation.x=swayOn&&state.sign==='directional'?Math.sin(t*.83+i)*.014:0});if(state.spin&&!drag)theta+=.006;cam();renderer.render(scene,camera)}
+cam();loop();$('#stat').textContent='READY · 3 SIGN TYPES';
+const _q=new URLSearchParams(location.search).get('sign');if(['map','ahu','directional'].includes(_q)&&_q!=='map')setSign(_q);window.__signsReady=true;
 </script></body></html>
