@@ -23,7 +23,7 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 <div id="app"></div><div class="gridbg"></div>
 <header><div><h1>KUALOA <span>SIGNS</span></h1><div class="sub">JP EAST DOCK CONCEPT · 2'-0" W × 7'-0" H · MAP 2'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"</div></div><div class="sub" id="stat">READY</div></header>
 <div id="toast"></div>
-<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><button data-sign="ranch">Ranch</button><button data-sign="logo">Logo</button><button data-sign="private">Private</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="14">
+<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><button data-sign="ranch">Ranch</button><button data-sign="logo">Logo</button><button data-sign="private">Private</button><button data-sign="no">No</button><button data-sign="kapu">Kapu</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="14">
 <span style="flex:1"></span>
 <button id="png">⬇ PNG</button><button id="svg">⬇ SVG</button><button id="glb">⬇ GLB</button>
 <button id="collapse" aria-label="Collapse controls">▾</button></div>
@@ -35,6 +35,10 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 <div class="row" id="privRow1" style="display:none"><label>VARIANT</label><button data-priv="classic" class="on">A Classic</button><button data-priv="wordy">B Wordy / friendly</button><button data-priv="boards">C Directional boards</button><label>COLOR</label><button data-privcolor="green" class="on">Green / white</button><button data-privcolor="brown">Brown / white</button></div>
 <div class="row" id="privRow2" style="display:none"><label>HEADING</label><input id="pHead" value="PRIVATE PROPERTY" maxlength="40"><label>BODY</label><textarea id="pBody" rows="2" maxlength="420">Private Nature Reserve
 No Trespassing</textarea></div>
+<div class="row" id="noRow1" style="display:none"><label>PRESET</label><button data-nopreset="parking" class="on">No Stopping / Standing / Parking</button><button data-nopreset="trespassing">No Trespassing</button><button data-nopreset="swimming">No Swimming</button><button data-nopreset="fishing">No Fishing</button><button data-nopreset="drones">No Drones</button><label>COLOR</label><button data-nocolor="maroon" class="on">Maroon</button><button data-nocolor="green">Green</button></div>
+<div class="row" id="noRow2" style="display:none"><label>BIG WORD</label><input id="nBig" value="NO" maxlength="6"><label>LINE 1</label><input id="n1" value="STOPPING" maxlength="16"><label>LINE 2</label><input id="n2" value="STANDING" maxlength="16"><label>LINE 3</label><input id="n3" value="PARKING" maxlength="16"></div>
+<div class="row" id="kapuRow1" style="display:none"><label>BIG WORD</label><input id="kBig" value="KAPU" maxlength="10"><label>LINE 1</label><input id="kLine1" value="PRIVATE PROPERTY" maxlength="26"><label>LINE 2</label><input id="kLine2" value="No Trespassing" maxlength="26"><button id="kapuLower" class="on">Lower panel</button></div>
+<div class="row" id="kapuRow2" style="display:none"><label>LOWER 1</label><input id="kLow1" value="NO TRESPASSING" maxlength="26"><label>LOWER 2</label><input id="kLow2" value="VIOLATORS WILL BE PROSECUTED" maxlength="40"><label>STATUTE</label><input id="kLow3" value="HAWAII REVISED STATUTES §708-813, 708-814, 708-815" maxlength="60"></div>
 <div class="row" id="logoRow" style="display:none"><label>ARTWORK</label><span style="font-size:13px">Supplied logo file, used exactly as uploaded</span></div>
 <div class="row"><label>SCENE</label><button data-scene="ranch" class="on">Ranch</button><button data-scene="studio">Studio</button><button data-scene="night">Night</button>
 <button id="spin">⟳ Spin</button><button id="front">Front view</button>
@@ -424,6 +428,132 @@ document.querySelectorAll('[data-privcolor]').forEach(b=>b.onclick=()=>{PRIV.col
 ['#pHead','#pBody'].forEach(sel=>$(sel).addEventListener('input',()=>privTex.redraw()));
 window.__setPriv=setPriv;
 
+/* ---------- "No" prohibition sign: maroon rounded panel, leaf pattern (Andy's photo) ---------- */
+const NO={color:'maroon'};
+const NO_PRESETS={parking:['NO','STOPPING','STANDING','PARKING'],trespassing:['NO','TRESPASSING','',''],swimming:['NO','SWIMMING','',''],fishing:['NO','FISHING','',''],drones:['NO','DRONES','','']};
+function noInk(){return NO.color==='green'?'#14532d':'#7c2438'}
+function leafShape(g,x,y,len,wid,rot,fill){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=fill;
+ g.beginPath();g.moveTo(0,-len/2);g.bezierCurveTo(wid,-len*.28,wid,len*.3,0,len/2);g.bezierCurveTo(-wid,len*.3,-wid,-len*.28,0,-len/2);g.fill();
+ g.strokeStyle='rgba(223,233,234,.85)';g.lineWidth=len*.035;g.lineCap='round';
+ for(let i=-2;i<=2;i++){if(!i)continue;g.beginPath();g.moveTo(Math.sign(i)*wid*.92,i*len*.16);g.quadraticCurveTo(Math.sign(i)*wid*.45,i*len*.1,Math.sign(i)*wid*.14,i*len*.05);g.stroke()}
+ g.strokeStyle='rgba(223,233,234,.5)';g.lineWidth=len*.02;g.beginPath();g.moveTo(0,-len/2);g.lineTo(0,len/2);g.stroke();g.restore()}
+const noTex=canvasTex(1536,808,(g,w,h)=>{
+ const ink=noInk(),r=92;
+ g.clearRect(0,0,w,h);
+ const rr=(x,y,ww,hh,rad)=>{g.beginPath();g.moveTo(x+rad,y);g.arcTo(x+ww,y,x+ww,y+hh,rad);g.arcTo(x+ww,y+hh,x,y+hh,rad);g.arcTo(x,y+hh,x,y,rad);g.arcTo(x,y,x+ww,y,rad);g.closePath()};
+ rr(6,6,w-12,h-12,r);g.fillStyle=ink;g.fill();
+ rr(42,42,w-84,h-84,r-30);g.fillStyle='#dfe9ea';g.fill();
+ g.save();rr(42,42,w-84,h-84,r-30);g.clip();
+ const leafCol=NO.color==='green'?'rgba(120,170,130,.30)':'rgba(205,140,150,.34)';
+ [[210,150,430,150,-.6],[560,640,520,185,.5],[980,120,460,160,.9],[1330,600,500,175,-.4],[760,330,380,130,1.9],[120,650,360,125,.7],[1420,180,340,120,2.4],[420,420,300,105,-1.8]].forEach(L=>leafShape(g,...L,leafCol));
+ /* weathering */
+ for(let i=0;i<260;i++){g.fillStyle=`rgba(90,80,70,${Math.random()*.07})`;g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*5,0,7);g.fill()}
+ g.restore();
+ const big=($('#nBig').value||'NO').toUpperCase();
+ const lines=[$('#n1').value,$('#n2').value,$('#n3').value].map(t=>(t||'').trim().toUpperCase()).filter(Boolean);
+ g.fillStyle=ink;g.textBaseline='middle';
+ let bfs=560;g.font=`900 ${bfs}px "Arial Rounded MT Bold","Arial Black",Arial,sans-serif`;
+ while(g.measureText(big).width>660&&bfs>80){bfs-=14;g.font=`900 ${bfs}px "Arial Rounded MT Bold","Arial Black",Arial,sans-serif`}
+ g.textAlign='center';g.fillText(big,385,h/2+8);
+ if(lines.length){const lh=lines.length===1?0:lines.length===2?230:195;let fs=lines.length===1?210:185;
+  g.font=`900 ${fs}px "Arial Rounded MT Bold","Arial Black",Arial,sans-serif`;
+  const widest=Math.max(...lines.map(t=>g.measureText(t).width));
+  if(widest>680){fs=Math.floor(fs*680/widest);g.font=`900 ${fs}px "Arial Rounded MT Bold","Arial Black",Arial,sans-serif`}
+  g.textAlign='left';lines.forEach((t,i)=>g.fillText(t,795,h/2+(i-(lines.length-1)/2)*lh+6))}
+ /* screws top/bottom center */
+ [30,h-30].forEach(y=>{g.fillStyle='#5a4a42';g.beginPath();g.arc(w/2,y,13,0,7);g.fill();g.strokeStyle='#2e2420';g.lineWidth=4;g.beginPath();g.moveTo(w/2-8,y);g.lineTo(w/2+8,y);g.stroke()});
+});
+const noGroup=new THREE.Group();noGroup.name='NoSign';noGroup.visible=false;sign.add(noGroup);
+const NO_W=3,NO_H=NO_W*808/1536,NO_Y=3.25; /* panel ≈36"×19" estimated from photo */
+const noShape=new THREE.Shape();{const w=NO_W,h=NO_H,r=.18,x=-w/2,y=-h/2;
+ noShape.moveTo(x+r,y);noShape.lineTo(x+w-r,y);noShape.quadraticCurveTo(x+w,y,x+w,y+r);noShape.lineTo(x+w,y+h-r);
+ noShape.quadraticCurveTo(x+w,y+h,x+w-r,y+h);noShape.lineTo(x+r,y+h);noShape.quadraticCurveTo(x,y+h,x,y+h-r);
+ noShape.lineTo(x,y+r);noShape.quadraticCurveTo(x,y,x+r,y)}
+const noPanelMat=new THREE.MeshStandardMaterial({color:0x7c2438,roughness:.65});
+const noPanel=new THREE.Mesh(new THREE.ExtrudeGeometry(noShape,{depth:.09,bevelEnabled:false}),noPanelMat);
+noPanel.position.set(0,NO_Y,-.045);noPanel.castShadow=noPanel.receiveShadow=true;noGroup.add(noPanel);
+const noFaceMat=new THREE.MeshStandardMaterial({map:noTex.tex,transparent:true,roughness:.6});
+const noFront=new THREE.Mesh(new THREE.PlaneGeometry(NO_W,NO_H),noFaceMat);noFront.position.set(0,NO_Y,.052);noGroup.add(noFront);
+const noBack=new THREE.Mesh(new THREE.PlaneGeometry(NO_W,NO_H),noFaceMat);noBack.position.set(0,NO_Y,-.052);noBack.rotation.y=Math.PI;noGroup.add(noBack);
+const noPostMat=new THREE.MeshStandardMaterial({color:0x8a7d6d,roughness:.95});
+const noPost=new THREE.Mesh(new THREE.BoxGeometry(.34,4.05,.3),noPostMat);
+noPost.position.set(0,2.02,-.22);noPost.castShadow=noPost.receiveShadow=true;noGroup.add(noPost);
+const noCap=new THREE.Mesh(new THREE.ConeGeometry(.3,.34,4),noPostMat);
+noCap.position.set(0,4.22,-.22);noCap.rotation.y=Math.PI/4;noCap.castShadow=true;noGroup.add(noCap);
+function setNoPreset(k){const c=NO_PRESETS[k];$('#nBig').value=c[0];$('#n1').value=c[1];$('#n2').value=c[2];$('#n3').value=c[3];
+ document.querySelectorAll('[data-nopreset]').forEach(x=>x.classList.toggle('on',x.dataset.nopreset===k));noTex.redraw()}
+document.querySelectorAll('[data-nopreset]').forEach(b=>b.onclick=()=>setNoPreset(b.dataset.nopreset));
+document.querySelectorAll('[data-nocolor]').forEach(b=>b.onclick=()=>{NO.color=b.dataset.nocolor;
+ document.querySelectorAll('[data-nocolor]').forEach(x=>x.classList.toggle('on',x===b));
+ noPanelMat.color.set(NO.color==='green'?0x14532d:0x7c2438);noTex.redraw()});
+['#nBig','#n1','#n2','#n3'].forEach(sel=>$(sel).addEventListener('input',()=>noTex.redraw()));
+window.__setNoPreset=setNoPreset;
+
+
+/* ---------- KAPU sign: red/white upper panel + statute lower panel (Andy's photo) ---------- */
+const kapuTex=canvasTex(1440,880,(g,w,h)=>{
+ const red='#c8102e',r=70;
+ g.clearRect(0,0,w,h);
+ const rr=(x,y,ww,hh,rad)=>{g.beginPath();g.moveTo(x+rad,y);g.arcTo(x+ww,y,x+ww,y+hh,rad);g.arcTo(x+ww,y+hh,x,y+hh,rad);g.arcTo(x,y+hh,x,y,rad);g.arcTo(x,y,x+ww,y,rad);g.closePath()};
+ rr(8,8,w-16,h-16,r);g.fillStyle=red;g.fill();
+ rr(58,58,w-116,h-116,r-36);g.fillStyle='#f7f5f0';g.fill();
+ g.fillStyle=red;g.textAlign='center';g.textBaseline='middle';
+ const big=($('#kBig').value||'KAPU').toUpperCase();
+ let fs=400;g.font=`italic 900 ${fs}px Georgia,"Times New Roman",serif`;
+ while(g.measureText(big).width>w-260&&fs>90){fs-=16;g.font=`italic 900 ${fs}px Georgia,"Times New Roman",serif`}
+ g.fillText(big,w/2,318);
+ const l1=($('#kLine1').value||'').toUpperCase(),l2=$('#kLine2').value||'';
+ let f1=118;g.font=`800 ${f1}px Arial,sans-serif`;
+ while(g.measureText(l1).width>w-220&&f1>40){f1-=8;g.font=`800 ${f1}px Arial,sans-serif`}
+ if(l1)g.fillText(l1,w/2,592);
+ let f2=104;g.font=`italic 700 ${f2}px Georgia,serif`;
+ while(g.measureText(l2).width>w-260&&f2>36){f2-=8;g.font=`italic 700 ${f2}px Georgia,serif`}
+ if(l2)g.fillText(l2,w/2,738);
+ [34,h-34].forEach(y=>{g.fillStyle='#6b5a52';g.beginPath();g.arc(w/2,y,12,0,7);g.fill();g.strokeStyle='#33261f';g.lineWidth=4;g.beginPath();g.moveTo(w/2-7,y);g.lineTo(w/2+7,y);g.stroke()});
+});
+const kapuLowTex=canvasTex(1200,540,(g,w,h)=>{
+ g.fillStyle='#f7f5f0';g.fillRect(0,0,w,h);
+ g.strokeStyle='#9a938a';g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);
+ g.textAlign='center';g.textBaseline='middle';
+ const fit=(t,fs,font,max)=>{g.font=font.replace('FS',fs);while(g.measureText(t).width>max&&fs>24){fs-=6;g.font=font.replace('FS',fs)}return fs};
+ g.fillStyle='#c8102e';const a=($('#kLow1').value||'').toUpperCase();
+ fit(a,104,'800 FSpx Arial,sans-serif',w-120);if(a)g.fillText(a,w/2,102);
+ g.fillStyle='#1a1a1a';const b=($('#kLow2').value||'').toUpperCase();
+ fit(b,62,'800 FSpx Arial,sans-serif',w-100);if(b)g.fillText(b,w/2,222);
+ g.font='700 44px Arial,sans-serif';g.fillText('IN ACCORDANCE WITH',w/2,322);
+ const c=($('#kLow3').value||'').toUpperCase();
+ fit(c,46,'700 FSpx Arial,sans-serif',w-90);if(c)g.fillText(c,w/2,408);
+ [30,h-30].forEach(y=>{g.fillStyle='#6b5a52';g.beginPath();g.arc(w/2,y,10,0,7);g.fill()});
+});
+const kapuGroup=new THREE.Group();kapuGroup.name='KapuSign';kapuGroup.visible=false;sign.add(kapuGroup);
+const KAPU_W=3.6,KAPU_H=KAPU_W*880/1440,KAPU_Y=4.05; /* upper panel ≈43"×26" estimated */
+const kapuShape=new THREE.Shape();{const w=KAPU_W,h=KAPU_H,r=.17,x=-w/2,y=-h/2;
+ kapuShape.moveTo(x+r,y);kapuShape.lineTo(x+w-r,y);kapuShape.quadraticCurveTo(x+w,y,x+w,y+r);kapuShape.lineTo(x+w,y+h-r);
+ kapuShape.quadraticCurveTo(x+w,y+h,x+w-r,y+h);kapuShape.lineTo(x+r,y+h);kapuShape.quadraticCurveTo(x,y+h,x,y+h-r);
+ kapuShape.lineTo(x,y+r);kapuShape.quadraticCurveTo(x,y,x+r,y)}
+const kapuPanel=new THREE.Mesh(new THREE.ExtrudeGeometry(kapuShape,{depth:.09,bevelEnabled:false}),
+ new THREE.MeshStandardMaterial({color:0xc8102e,roughness:.6}));
+kapuPanel.position.set(0,KAPU_Y,-.045);kapuPanel.castShadow=kapuPanel.receiveShadow=true;kapuGroup.add(kapuPanel);
+const kapuFaceMat=new THREE.MeshStandardMaterial({map:kapuTex.tex,transparent:true,roughness:.55});
+const kapuFront=new THREE.Mesh(new THREE.PlaneGeometry(KAPU_W,KAPU_H),kapuFaceMat);kapuFront.position.set(0,KAPU_Y,.052);kapuGroup.add(kapuFront);
+const kapuBack=new THREE.Mesh(new THREE.PlaneGeometry(KAPU_W,KAPU_H),kapuFaceMat);kapuBack.position.set(0,KAPU_Y,-.052);kapuBack.rotation.y=Math.PI;kapuGroup.add(kapuBack);
+const KLOW_W=2.7,KLOW_H=KLOW_W*540/1200,KLOW_Y=2.15; /* lower panel ≈32"×15" */
+const kapuLowerGroup=new THREE.Group();kapuGroup.add(kapuLowerGroup);
+const klowPanel=new THREE.Mesh(new THREE.BoxGeometry(KLOW_W,KLOW_H,.08),
+ new THREE.MeshStandardMaterial({color:0xf0ede6,roughness:.7}));
+klowPanel.position.set(0,KLOW_Y,0);klowPanel.castShadow=klowPanel.receiveShadow=true;kapuLowerGroup.add(klowPanel);
+const klowFaceMat=new THREE.MeshStandardMaterial({map:kapuLowTex.tex,roughness:.6});
+const klowFront=new THREE.Mesh(new THREE.PlaneGeometry(KLOW_W,KLOW_H),klowFaceMat);klowFront.position.set(0,KLOW_Y,.047);kapuLowerGroup.add(klowFront);
+const klowBack=new THREE.Mesh(new THREE.PlaneGeometry(KLOW_W,KLOW_H),klowFaceMat);klowBack.position.set(0,KLOW_Y,-.047);klowBack.rotation.y=Math.PI;kapuLowerGroup.add(klowBack);
+const kapuPostMat=new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:.85});
+const kapuPost=new THREE.Mesh(new THREE.BoxGeometry(.36,5.35,.32),kapuPostMat);
+kapuPost.position.set(0,2.67,-.24);kapuPost.castShadow=kapuPost.receiveShadow=true;kapuGroup.add(kapuPost);
+const kapuCap=new THREE.Mesh(new THREE.ConeGeometry(.32,.4,4),kapuPostMat);
+kapuCap.position.set(0,5.55,-.24);kapuCap.rotation.y=Math.PI/4;kapuCap.castShadow=true;kapuGroup.add(kapuCap);
+$('#kapuLower').onclick=e=>{e.target.classList.toggle('on');kapuLowerGroup.visible=e.target.classList.contains('on')};
+['#kBig','#kLine1','#kLine2'].forEach(sel=>$(sel).addEventListener('input',()=>kapuTex.redraw()));
+['#kLow1','#kLow2','#kLow3'].forEach(sel=>$(sel).addEventListener('input',()=>kapuLowTex.redraw()));
+
 /* ---------- orbit ---------- */
 let theta=.3,phi=1.22,dist=11,tx=0,ty=3.5;
 function cam(){camera.position.set(tx+dist*Math.sin(phi)*Math.sin(theta),ty+dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(tx,ty,0)}
@@ -450,22 +580,24 @@ function setVariant(v){state.variant=v;document.querySelectorAll('[data-variant]
 document.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>setVariant(b.dataset.variant));
 document.fonts.ready.then(()=>{plaqueTex.redraw();ahuNameTex.redraw()});
 let savedPlaque={map:'East Dock',ahu:'Kualoa',directional:'',ranch:'',logo:''};
-function setSign(v){if(!['directional','ranch','logo','private'].includes(state.sign))savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
+function setSign(v){if(!['directional','ranch','logo','private','no','kapu'].includes(state.sign))savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
  document.querySelectorAll('[data-sign]').forEach(x=>x.classList.toggle('on',x.dataset.sign===v));
- mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';dirGroup.visible=v==='directional';ranchGroup.visible=v==='ranch';logoGroup.visible=v==='logo';privGroup.visible=v==='private';post.visible=v==='map'||v==='ahu';
+ mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';dirGroup.visible=v==='directional';ranchGroup.visible=v==='ranch';logoGroup.visible=v==='logo';privGroup.visible=v==='private';noGroup.visible=v==='no';kapuGroup.visible=v==='kapu';post.visible=v==='map'||v==='ahu';
  $('#mapRow1').style.display=$('#mapRow2').style.display=v==='map'?'':'none';
  $('#dirRow1').style.display=$('#dirRow2').style.display=v==='directional'?'':'none';
  $('#ranchRow').style.display=v==='ranch'?'':'none';
  $('#logoRow').style.display=v==='logo'?'':'none';
  $('#privRow1').style.display=$('#privRow2').style.display=v==='private'?'':'none';
- $('#plaqueLabel').style.display=$('#plaque').style.display=['directional','ranch','logo','private'].includes(v)?'none':'';
- $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(!['directional','ranch','logo','private'].includes(v))$('#plaque').value=savedPlaque[v];
+ $('#noRow1').style.display=$('#noRow2').style.display=v==='no'?'':'none';
+ $('#kapuRow1').style.display=$('#kapuRow2').style.display=v==='kapu'?'':'none';
+ $('#plaqueLabel').style.display=$('#plaque').style.display=['directional','ranch','logo','private','no','kapu'].includes(v)?'none':'';
+ $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(!['directional','ranch','logo','private','no','kapu'].includes(v))$('#plaque').value=savedPlaque[v];
  $('#plaque').style.textTransform=v==='map'?'uppercase':'none';
- tx=v==='directional'?.95:0;ty=v==='directional'?3.6:v==='ranch'?2.75:v==='logo'?3.1:v==='private'?3.4:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);if(v==='ranch')dist=Math.max(dist,innerWidth<640?19:12.5);if(v==='logo')dist=Math.max(dist,innerWidth<640?23:13);if(v==='private')dist=Math.max(dist,innerWidth<640?20:13);
- plaqueTex.redraw();ahuNameTex.redraw();ranchTex.redraw();privTex.redraw();
- document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':v==='private'?'PRIVATE PROPERTY SIGN · PANEL ≈53"×59" · TWO POSTS · OVERALL ≈6\'-3" H':v==='logo'?'KUALOA RANCH LOGO SIGN · PANEL ≈66"×40" · TWO POSTS · OVERALL ≈6\'-0" H':v==='ranch'?'RANCH HORSE SIGN · SLAB ≈42"×48" LIVE-EDGE · HORNS SPAN ≈60" · OVERALL ≈5\'-6" H':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
+ tx=v==='directional'?.95:0;ty=v==='directional'?3.6:v==='ranch'?2.75:v==='logo'?3.1:v==='private'?3.4:v==='no'?2.9:v==='kapu'?3.1:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);if(v==='ranch')dist=Math.max(dist,innerWidth<640?19:12.5);if(v==='logo')dist=Math.max(dist,innerWidth<640?23:13);if(v==='private')dist=Math.max(dist,innerWidth<640?20:13);if(v==='no')dist=Math.max(dist,innerWidth<640?15:10.5);if(v==='kapu')dist=Math.max(dist,innerWidth<640?19:12.5);
+ plaqueTex.redraw();ahuNameTex.redraw();ranchTex.redraw();privTex.redraw();noTex.redraw();kapuTex.redraw();kapuLowTex.redraw();
+ document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':v==='kapu'?'KAPU SIGN · UPPER PANEL ≈43"×26" · LOWER PANEL ≈32"×15" · WHITE POST · OVERALL ≈5\'-9" H':v==='no'?'NO SIGN · PANEL ≈36"×19" ROUNDED · LEAF PATTERN · WEATHERED POST · OVERALL ≈4\'-6" H':v==='private'?'PRIVATE PROPERTY SIGN · PANEL ≈53"×59" · TWO POSTS · OVERALL ≈6\'-3" H':v==='logo'?'KUALOA RANCH LOGO SIGN · PANEL ≈66"×40" · TWO POSTS · OVERALL ≈6\'-0" H':v==='ranch'?'RANCH HORSE SIGN · SLAB ≈42"×48" LIVE-EDGE · HORNS SPAN ≈60" · OVERALL ≈5\'-6" H':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
  history.replaceState(null,'','?sign='+v);
- toast(v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':v==='ranch'?'RANCH SIGN':v==='logo'?'LOGO SIGN':v==='private'?'PRIVATE PROPERTY SIGN':'DIRECTIONAL SIGN')}
+ toast(v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':v==='ranch'?'RANCH SIGN':v==='logo'?'LOGO SIGN':v==='private'?'PRIVATE PROPERTY SIGN':v==='no'?'NO SIGN':v==='kapu'?'KAPU SIGN':'DIRECTIONAL SIGN')}
 document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>setSign(b.dataset.sign));
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('on',x===b));state.scene=b.dataset.scene;
  if(state.scene==='ranch'){scene.background.set(0x9fd4e8);scene.fog.color.set(0x9fd4e8);ground.visible=backdrop.visible=true;sun.intensity=2.6}
@@ -473,18 +605,59 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.que
  if(state.scene==='night'){scene.background.set(0x050911);scene.fog.color.set(0x050911);ground.visible=backdrop.visible=true;ground.material.color.set(0x1d4423);sun.intensity=.7}
  if(state.scene==='ranch')ground.material.color.set(0x4d8f3a)});
 $('#spin').onclick=e=>{state.spin=!state.spin;e.target.classList.toggle('on',state.spin)};
-$('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='directional'?13.5:state.sign==='ranch'?(innerWidth<640?19:12.5):state.sign==='logo'?(innerWidth<640?23:13):state.sign==='private'?(innerWidth<640?20:13):11};
+$('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='kapu'?(innerWidth<640?19:12.5):state.sign==='no'?(innerWidth<640?15:10.5):state.sign==='directional'?13.5:state.sign==='ranch'?(innerWidth<640?19:12.5):state.sign==='logo'?(innerWidth<640?23:13):state.sign==='private'?(innerWidth<640?20:13):11};
 $('#collapse').onclick=e=>{const p=$('#panel');p.classList.toggle('collapsed');e.target.textContent=p.classList.contains('collapsed')?'▴':'▾'};
 /* ---------- exports ---------- */
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='private'?'kualoa-private-property-'+PRIV.variant+'.png':state.sign==='logo'?'kualoa-logo-sign.png':state.sign==='ranch'?'kualoa-ranch-sign.png':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
-$('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGroup,ranch:ranchGroup,logo:logoGroup,private:privGroup};
+$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='kapu'?'kualoa-kapu-sign.png':state.sign==='no'?'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='private'?'kualoa-private-property-'+PRIV.variant+'.png':state.sign==='logo'?'kualoa-logo-sign.png':state.sign==='ranch'?'kualoa-ranch-sign.png':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
+$('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGroup,ranch:ranchGroup,logo:logoGroup,private:privGroup,no:noGroup,kapu:kapuGroup};
  const hidden=Object.entries(groups).filter(([k])=>k!==state.sign).map(([,g])=>g);
- if(['directional','ranch','logo','private'].includes(state.sign))hidden.push(post);
+ if(['directional','ranch','logo','private','no','kapu'].includes(state.sign))hidden.push(post);
  hidden.forEach(g=>g.removeFromParent());
- const name=state.sign==='private'?'kualoa-private-property-'+PRIV.variant:state.sign==='logo'?'kualoa-logo-sign':state.sign==='ranch'?'kualoa-ranch-sign':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
+ const name=state.sign==='kapu'?'kualoa-kapu-sign':state.sign==='no'?'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='private'?'kualoa-private-property-'+PRIV.variant:state.sign==='logo'?'kualoa-logo-sign':state.sign==='ranch'?'kualoa-ranch-sign':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
  new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),name+'.glb');toast('GLB EXPORTED');hidden.forEach(g=>sign.add(g))},e=>{hidden.forEach(g=>sign.add(g));toast('GLB ERROR')},{binary:true})};
-$('#svg').onclick=async()=>{if(state.sign==='private'){
+$('#svg').onclick=async()=>{if(state.sign==='kapu'){
+ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const big=esc(($('#kBig').value||'KAPU').toUpperCase()),l1=esc(($('#kLine1').value||'').toUpperCase()),l2=esc($('#kLine2').value||'');
+ const lower=$('#kapuLower').classList.contains('on')
+  ?'<rect x="170" y="640" width="660" height="297" fill="#f7f5f0" stroke="#9a938a" stroke-width="4"/>'
+   +'<text x="500" y="715" text-anchor="middle" font-family="Arial" font-weight="800" font-size="58" fill="#c8102e">'+esc(($('#kLow1').value||'').toUpperCase())+'</text>'
+   +'<text x="500" y="782" text-anchor="middle" font-family="Arial" font-weight="800" font-size="35" fill="#1a1a1a">'+esc(($('#kLow2').value||'').toUpperCase())+'</text>'
+   +'<text x="500" y="838" text-anchor="middle" font-family="Arial" font-weight="700" font-size="26" fill="#1a1a1a">IN ACCORDANCE WITH</text>'
+   +'<text x="500" y="886" text-anchor="middle" font-family="Arial" font-weight="700" font-size="25" fill="#1a1a1a">'+esc(($('#kLow3').value||'').toUpperCase())+'</text>':'';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1010" viewBox="0 0 1000 1010">'
+  +'<rect width="100%" height="100%" fill="#e9e2d2"/>'
+  +'<polygon points="472,58 500,14 528,58" fill="#e8e4da"/><rect x="478" y="58" width="44" height="900" fill="#e8e4da"/>'
+  +'<rect x="60" y="58" width="880" height="538" rx="44" fill="#c8102e"/>'
+  +'<rect x="92" y="90" width="816" height="474" rx="32" fill="#f7f5f0"/>'
+  +'<text x="500" y="330" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="900" font-size="240" fill="#c8102e">'+big+'</text>'
+  +'<text x="500" y="452" text-anchor="middle" font-family="Arial" font-weight="800" font-size="70" fill="#c8102e">'+l1+'</text>'
+  +'<text x="500" y="538" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="62" fill="#c8102e">'+l2+'</text>'
+  +'<circle cx="500" cy="80" r="9" fill="#6b5a52"/><circle cx="500" cy="574" r="9" fill="#6b5a52"/>'
+  +lower
+  +'<text x="500" y="998" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#555">Kualoa Kapu sign · upper ≈43″×26″ · lower ≈32″×15″ · overall ≈5′-9″</text></svg>';
+ dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-kapu-sign.svg');toast('SVG EXPORTED');return}
+ if(state.sign==='no'){
+ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const ink=noInk(),big=esc(($('#nBig').value||'NO').toUpperCase());
+ const lines=[$('#n1').value,$('#n2').value,$('#n3').value].map(t=>(t||'').trim().toUpperCase()).filter(Boolean).map(esc);
+ const leafCol=NO.color==='green'?'#78aa82':'#cd8c96';
+ let leaves='';[[150,110,-35],[430,470,30],[740,90,50],[1010,450,-25],[580,250,110],[90,480,40]].forEach(L=>{
+  leaves+='<g transform="translate('+L[0]+' '+L[1]+') rotate('+L[2]+')" opacity=".32"><path d="M0 -150 C70 -90 70 90 0 150 C-70 90 -70 -90 0 -150 Z" fill="'+leafCol+'"/></g>'});
+ const lh=lines.length===1?0:lines.length===2?170:142,fs=lines.length===1?140:122;
+ let texts='<text x="300" y="345" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="340" fill="'+ink+'">'+big+'</text>';
+ lines.forEach((t,i)=>{texts+='<text x="605" y="'+(300+(i-(lines.length-1)/2)*lh)+'" font-family="Arial Black,Arial" font-weight="900" font-size="'+fs+'" fill="'+ink+'">'+t+'</text>'});
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="760" viewBox="0 0 1152 760">'
+  +'<rect width="100%" height="100%" fill="#e9e2d2"/>'
+  +'<polygon points="546,60 576,18 606,60" fill="#8a7d6d"/><rect x="551" y="60" width="50" height="640" fill="#8a7d6d"/>'
+  +'<rect x="24" y="60" width="1104" height="580" rx="66" fill="'+ink+'"/>'
+  +'<rect x="50" y="86" width="1052" height="528" rx="48" fill="#dfe9ea"/>'
+  +'<clipPath id="nc"><rect x="50" y="86" width="1052" height="528" rx="48"/></clipPath><g clip-path="url(#nc)">'+leaves+'</g>'
+  +texts
+  +'<circle cx="576" cy="84" r="10" fill="#5a4a42"/><circle cx="576" cy="616" r="10" fill="#5a4a42"/>'
+  +'<text x="576" y="742" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#555">Kualoa No sign · panel ≈36″×19″ · overall ≈4′-6″</text></svg>';
+ dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg');toast('SVG EXPORTED');return}
+ if(state.sign==='private'){
  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
  const head=esc(($('#pHead').value||'PRIVATE PROPERTY').toUpperCase());
  const bodyLines=($('#pBody').value||'').split('\n');
@@ -584,6 +757,6 @@ $('#svg').onclick=async()=>{if(state.sign==='private'){
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();hangers.forEach((h,i)=>{h.rotation.z=swayOn&&state.sign==='directional'?Math.sin(t*1.1+i*.7)*.022:0;h.rotation.x=swayOn&&state.sign==='directional'?Math.sin(t*.83+i)*.014:0});if(state.spin&&!drag)theta+=.006;cam();renderer.render(scene,camera)}
-cam();loop();$('#stat').textContent='READY · 6 SIGN TYPES';
-const _q=new URLSearchParams(location.search).get('sign');if(['map','ahu','directional','ranch','logo','private'].includes(_q)&&_q!=='map')setSign(_q);window.__signsReady=true;
+cam();loop();$('#stat').textContent='READY · 8 SIGN TYPES';
+const _q=new URLSearchParams(location.search).get('sign');if(['map','ahu','directional','ranch','logo','private','no','kapu'].includes(_q)&&_q!=='map')setSign(_q);window.__signsReady=true;
 </script></body></html>

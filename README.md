@@ -24,7 +24,7 @@ Live: https://sabertoothlyon.github.io/kualoa-signs/
 
 ## Sign types (one studio page)
 
-Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`, `?sign=private`.
+Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`, `?sign=private`, `?sign=no`, `?sign=kapu`.
 
 - **Map sign** — JP East Dock concept above.
 - **Ahupua‘a** — brown cairn panel + name plate.
@@ -37,3 +37,6 @@ Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`
 - **Logo** — Kualoa Ranch logo sign using Andy's supplied artwork file exactly as uploaded (`assets/kualoa-ranch-logo.jpg`, 1206×727 JPEG), no redraw, on a panel ≈66"×40" (artwork aspect preserved) with two posts, overall ≈6'-0" high. PNG/SVG/GLB exports embed/use the exact image; GLB in feet.
 
 - **Private** — Private Property sign ideas, panel ≈53"×59" on two posts, overall ≈6'-3" high, editable heading/body, green/white or brown/white, PNG/SVG/GLB exports. Variants: **A Classic** (PRIVATE PROPERTY / Private Nature Reserve / No Trespassing); **B Wordy/friendly** (beach open for public access from the sand; ranch equipment, facilities, and Mōliʻi Fishpond access private); **C Directional boards** (brown hanging-board style: PRIVATE / Fishpond Access Private / Beach Access →).
+
+- **No** — prohibition sign from Andy's photo: rounded panel ≈36"×19", maroon border/lettering (green variant), pale blue-white face with faint pink tropical leaf pattern, giant editable big word (default NO) + up to 3 stacked lines, presets No Stopping/Standing/Parking, No Trespassing, No Swimming, No Fishing, No Drones, screws, weathered pointed-top post, overall ≈4'-6" high (estimated). PNG/SVG/GLB exports.
+- **Kapu** — KAPU sign from Andy's photo: upper rounded panel ≈43"×26" thick red border, huge red italic serif KAPU / PRIVATE PROPERTY / No Trespassing (all editable), lower panel ≈32"×15" NO TRESPASSING / VIOLATORS WILL BE PROSECUTED / Hawaii Revised Statutes §708-813, 708-814, 708-815 (editable, toggle), white pointed-top post, overall ≈5'-9" high (estimated). PNG/SVG/GLB exports.
