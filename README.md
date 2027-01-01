@@ -24,7 +24,7 @@ Live: https://sabertoothlyon.github.io/kualoa-signs/
 
 ## Sign types (one studio page)
 
-Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`.
+Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`, `?sign=private`.
 
 - **Map sign** — JP East Dock concept above.
 - **Ahupua‘a** — brown cairn panel + name plate.
@@ -35,3 +35,5 @@ Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`
 `directional.html` redirects to `?sign=directional`.
 
 - **Logo** — Kualoa Ranch logo sign using Andy's supplied artwork file exactly as uploaded (`assets/kualoa-ranch-logo.jpg`, 1206×727 JPEG), no redraw, on a panel ≈66"×40" (artwork aspect preserved) with two posts, overall ≈6'-0" high. PNG/SVG/GLB exports embed/use the exact image; GLB in feet.
+
+- **Private** — Private Property sign ideas, panel ≈53"×59" on two posts, overall ≈6'-3" high, editable heading/body, green/white or brown/white, PNG/SVG/GLB exports. Variants: **A Classic** (PRIVATE PROPERTY / Private Nature Reserve / No Trespassing); **B Wordy/friendly** (beach open for public access from the sand; ranch equipment, facilities, and Mōliʻi Fishpond access private); **C Directional boards** (brown hanging-board style: PRIVATE / Fishpond Access Private / Beach Access →).
