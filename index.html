@@ -18,7 +18,19 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 #panel.collapsed{display:none}
 .gridbg{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 47px,#00f0ff10 48px),repeating-linear-gradient(90deg,transparent 0 47px,#00f0ff10 48px)}
 #toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#071224;border:1px solid #ffaa00;color:#ffaa00;padding:6px 12px;font-family:"Share Tech Mono";font-size:12px;opacity:0;transition:.3s;pointer-events:none}
-@media(max-width:640px){h1{font-size:14px}.sub{display:none}}
+#hud{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}
+#hud.collapsed #panel{display:none}
+@media(max-width:720px){
+ header{padding:8px 10px}h1{font-size:14px}.sub,#stat{display:none}
+ #hud{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));padding:6px;max-height:48dvh;-webkit-overflow-scrolling:touch}
+ #hud button,#hud input,#hud select,#hud textarea{min-height:40px;font-size:16px;padding:4px 8px}
+ #hud .row{gap:5px}
+ #collapse{position:sticky;bottom:0;z-index:2}
+ #hud.collapsed{left:auto;right:6px;width:auto;max-height:none;overflow:visible;padding:0;background:transparent;border:0;clip-path:none;backdrop-filter:none}
+ #hud.collapsed>.row>*:not(#collapse){display:none!important}
+ #hud.collapsed #collapse{margin:0;min-height:48px;padding:8px 14px;background:#071224ee;border:1px solid #00f0ff88;font-size:15px;box-shadow:0 4px 18px #0009}
+ #pBody{width:calc(100vw - 44px)}
+}
 </style></head><body>
 <div id="app"></div><div class="gridbg"></div>
 <header><div><h1>KUALOA <span>SIGNS</span></h1><div class="sub">JP EAST DOCK CONCEPT · 2'-0" W × 7'-0" H · MAP 2'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"</div></div><div class="sub" id="stat">READY</div></header>
@@ -26,7 +38,7 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 <div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><button data-sign="ranch">Ranch</button><button data-sign="logo">Logo</button><button data-sign="private">Private</button><button data-sign="no">No</button><button data-sign="kapu">Kapu</button><button data-sign="arrow">Arrowhead</button><button data-sign="welcome">Welcome</button><button data-sign="address">Address</button><button data-sign="utility">Utility</button><button data-sign="production">Production</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="24">
 <span style="flex:1"></span>
 <button id="png">⬇ PNG</button><button id="svg">⬇ SVG</button><button id="glb">⬇ GLB</button>
-<button id="collapse" aria-label="Collapse controls">▾</button></div>
+<button id="collapse" aria-label="Toggle controls" aria-expanded="true">▾ Controls</button></div>
 <div id="panel"><div class="row" id="mapRow1"><label>VARIANT</label><button data-variant="jp1" class="on">JP1</button><button data-variant="alt">Alternate color</button><label>ICON</label><span id="icons" class="row"></span></div>
 <div class="row" id="mapRow2"><label>ARROW</label><span id="arrows" class="row"></span>
 </div><div class="row" id="dirRow1" style="display:none"><label>PRESET</label><select id="dirPresetSel"></select></div>
@@ -825,7 +837,10 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.que
  if(state.scene==='ranch')ground.material.color.set(0x4d8f3a)});
 $('#spin').onclick=e=>{state.spin=!state.spin;e.target.classList.toggle('on',state.spin)};
 $('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='production'?(innerWidth<640?12:8.5):state.sign==='utility'?(innerWidth<640?14:10):state.sign==='address'?(innerWidth<640?14:10):state.sign==='kapu'?(innerWidth<640?19:12.5):state.sign==='no'?(innerWidth<640?15:10.5):state.sign==='directional'?13.5:state.sign==='ranch'?(innerWidth<640?19:12.5):state.sign==='logo'?(innerWidth<640?23:13):state.sign==='private'?(innerWidth<640?20:13):11};
-$('#collapse').onclick=e=>{const p=$('#panel');p.classList.toggle('collapsed');e.target.textContent=p.classList.contains('collapsed')?'▴':'▾'};
+const hudEl=$('#hud'),collapseBtn=$('#collapse');
+function setHud(collapsed){hudEl.classList.toggle('collapsed',collapsed);$('#panel').classList.toggle('collapsed',collapsed);collapseBtn.textContent=collapsed?'☰ Signs / Controls':'▾ Controls';collapseBtn.setAttribute('aria-expanded',String(!collapsed))}
+collapseBtn.onclick=()=>setHud(!hudEl.classList.contains('collapsed'));
+if(matchMedia('(max-width:720px)').matches)setHud(true);
 /* ---------- exports ---------- */
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='production'?'production-'+PROD.preset+'-sign.png':state.sign==='utility'?'kualoa-'+UTIL.preset+'-sign.png':state.sign==='address'?'kualoa-address-'+($('#aText').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='kapu'?'kualoa-kapu-sign.png':state.sign==='no'?'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='arrow'?'arrowhead-sign.png':state.sign==='welcome'?'welcome-sign.png':state.sign==='private'?'kualoa-private-property-'+PRIV.variant+'.png':state.sign==='logo'?'kualoa-logo-sign.png':state.sign==='ranch'?'kualoa-ranch-sign.png':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
