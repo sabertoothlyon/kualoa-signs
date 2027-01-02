@@ -24,7 +24,7 @@ Live: https://sabertoothlyon.github.io/kualoa-signs/
 
 ## Sign types (one studio page)
 
-Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`, `?sign=private`, `?sign=no`, `?sign=kapu`, `?sign=address`.
+Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`, `?sign=ranch`, `?sign=logo`, `?sign=private`, `?sign=no`, `?sign=kapu`, `?sign=address`, `?sign=utility&preset=parking` (preset aliases also work, e.g. `?sign=parking`).
 
 - **Map sign** — JP East Dock concept above.
 - **Ahupua‘a** — brown cairn panel + name plate.
@@ -42,3 +42,5 @@ Switch in the panel, or deep-link: `?sign=map`, `?sign=ahu`, `?sign=directional`
 - **Kapu** — KAPU sign from Andy's photo: upper rounded panel ≈43"×26" thick red border, huge red italic serif KAPU / PRIVATE PROPERTY / No Trespassing (all editable), lower panel ≈32"×15" NO TRESPASSING / VIOLATORS WILL BE PROSECUTED / Hawaii Revised Statutes §708-813, 708-814, 708-815 (editable, toggle), white pointed-top post, overall ≈5'-9" high (estimated). PNG/SVG/GLB exports.
 
 - **Address** — address number sign from Andy's photo: rectangular panel ≈31"×15", red with white border/frame (green/blue/black variants), bold white editable number/text (default 49-345), double-sided toggle, single white center post, overall ≈4'-0" high (estimated). PNG/SVG/GLB exports.
+
+- **Utility** — ranch operations preset library, panel ≈35"×27" on a wood post, overall ≈4′-8" high, editable symbol/title/subtitle, arrow, six color styles, double-sided toggle, PNG/SVG/GLB exports. 19 presets: Restrooms, Parking, No Smoking, No Drones, Caution Horses (diamond), Slippery When Wet (diamond), Deep Water (diamond), No Swimming, Trail Marker, Mile Marker, Evacuation Route, First Aid, AED, Speed Limit, Yield (triangle), Stop (octagon), Tour Check-In, Wristband Required, Photo Point. Deep-link `?sign=utility&preset=<key>` or alias `?sign=<key>` where key is restroom, parking, nosmoking, nodrones, horses, slippery, deepwater, noswimming, trail, mile, evacuation, firstaid, aed, speed, yield, stop, checkin, wristband, photopoint.

@@ -23,7 +23,7 @@ label{font-family:"Share Tech Mono";font-size:11px;color:#9fd8e8}
 <div id="app"></div><div class="gridbg"></div>
 <header><div><h1>KUALOA <span>SIGNS</span></h1><div class="sub">JP EAST DOCK CONCEPT · 2'-0" W × 7'-0" H · MAP 2'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"</div></div><div class="sub" id="stat">READY</div></header>
 <div id="toast"></div>
-<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><button data-sign="ranch">Ranch</button><button data-sign="logo">Logo</button><button data-sign="private">Private</button><button data-sign="no">No</button><button data-sign="kapu">Kapu</button><button data-sign="arrow">Arrowhead</button><button data-sign="welcome">Welcome</button><button data-sign="address">Address</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="24">
+<div id="hud"><div class="row"><label>SIGN</label><button data-sign="map" class="on">Map sign</button><button data-sign="ahu">Ahupua‘a</button><button data-sign="directional">Directional</button><button data-sign="ranch">Ranch</button><button data-sign="logo">Logo</button><button data-sign="private">Private</button><button data-sign="no">No</button><button data-sign="kapu">Kapu</button><button data-sign="arrow">Arrowhead</button><button data-sign="welcome">Welcome</button><button data-sign="address">Address</button><button data-sign="utility">Utility</button><label id="plaqueLabel">PLAQUE</label><input id="plaque" value="East Dock" maxlength="24">
 <span style="flex:1"></span>
 <button id="png">⬇ PNG</button><button id="svg">⬇ SVG</button><button id="glb">⬇ GLB</button>
 <button id="collapse" aria-label="Collapse controls">▾</button></div>
@@ -41,6 +41,8 @@ No Trespassing</textarea></div>
 <div class="row" id="kapuRow2" style="display:none"><label>LOWER 1</label><input id="kLow1" value="NO TRESPASSING" maxlength="26"><label>LOWER 2</label><input id="kLow2" value="VIOLATORS WILL BE PROSECUTED" maxlength="40"><label>STATUTE</label><input id="kLow3" value="HAWAII REVISED STATUTES §708-813, 708-814, 708-815" maxlength="60"></div>
 <div class="row" id="addrRow" style="display:none"><label>NUMBER / TEXT</label><input id="aText" value="49-345" maxlength="14"><label>COLOR</label><button data-addrcolor="red" class="on">Red</button><button data-addrcolor="green">Green</button><button data-addrcolor="blue">Blue</button><button data-addrcolor="black">Black</button><button id="addrDouble" class="on">Double-sided</button></div>
 <div class="row" id="logoRow" style="display:none"><label>ARTWORK</label><span style="font-size:13px">Supplied logo file, used exactly as uploaded</span></div>
+<div class="row" id="utilRow1" style="display:none"><label>PRESET</label><select id="uPreset"></select><label>STYLE</label><select id="uStyle"><option value="brown">Ranch brown</option><option value="yellow">Safety yellow</option><option value="white">Regulatory</option><option value="blue">Info blue</option><option value="green">Reserve green</option><option value="red">Alert red</option></select></div>
+<div class="row" id="utilRow2" style="display:none"><label>SYMBOL</label><input id="uSymbol" value="♀♂" maxlength="6" style="width:80px"><label>TITLE</label><input id="uTitle" value="RESTROOMS" maxlength="24"><label>SUBTITLE</label><input id="uSub" value="MEN · WOMEN" maxlength="32"><label>ARROW</label><select id="uArrow"><option value="">None</option><option value="←">Left</option><option value="→">Right</option><option value="↑">Ahead</option></select><button id="uDouble" class="on">Double-sided</button></div>
 <div class="row"><label>SCENE</label><button data-scene="ranch" class="on">Ranch</button><button data-scene="studio">Studio</button><button data-scene="night">Night</button>
 <button id="spin">⟳ Spin</button><button id="front">Front view</button>
 </div></div></div>
@@ -621,6 +623,73 @@ document.querySelectorAll('[data-addrcolor]').forEach(b=>b.onclick=()=>{ADDR.col
 $('#addrDouble').onclick=e=>{e.target.classList.toggle('on');addrBack.visible=e.target.classList.contains('on')};
 $('#aText').addEventListener('input',()=>addrTex.redraw());
 
+
+/* ---------- Utility signs: ranch operations preset library ---------- */
+const UTIL_PRESETS={
+ restroom:['Restrooms','RESTROOMS','MEN · WOMEN','♀♂','brown','rect'],
+ parking:['Parking','PARKING','GUEST PARKING','P','blue','rect'],
+ nosmoking:['No Smoking','NO SMOKING','DESIGNATED AREAS ONLY','🚭','white','rect'],
+ nodrones:['No Drones','NO DRONES','PRIVATE NATURE RESERVE','✕','white','rect'],
+ horses:['Caution Horses','CAUTION','HORSES CROSSING','♞','yellow','diamond'],
+ slippery:['Slippery When Wet','CAUTION','SLIPPERY WHEN WET','⚠','yellow','diamond'],
+ deepwater:['Deep Water','WARNING','DEEP WATER','≈','yellow','diamond'],
+ noswimming:['No Swimming','NO SWIMMING','STRONG CURRENT','✕','white','rect'],
+ trail:['Trail Marker','TRAIL','STAY ON TRAIL','▲','brown','rect'],
+ mile:['Mile Marker','MILE','TRAIL MARKER','1.0','brown','rect'],
+ evacuation:['Evacuation Route','EVACUATION','ROUTE','➜','green','rect'],
+ firstaid:['First Aid','FIRST AID','ASK STAFF','✚','white','rect'],
+ aed:['AED','AED','AUTOMATED EXTERNAL DEFIBRILLATOR','♥','red','rect'],
+ speed:['Speed Limit','SPEED LIMIT','MPH','15','white','rect'],
+ yield:['Yield','YIELD','TOUR VEHICLES','▽','white','triangle'],
+ stop:['Stop','STOP','','','red','octagon'],
+ checkin:['Tour Check-In','TOUR CHECK-IN','PLEASE HAVE WRISTBAND READY','✓','brown','rect'],
+ wristband:['Wristband Required','WRISTBAND','REQUIRED BEYOND THIS POINT','◎','brown','rect'],
+ photopoint:['Photo Point','PHOTO POINT','PLEASE STAY ON PATH','◉','brown','rect']};
+const UTIL_STYLES={brown:['#4a3423','#f4efe2','#ffaa00'],yellow:['#f7c948','#161616','#161616'],white:['#f7f5f0','#161616','#c8102e'],blue:['#174a8b','#ffffff','#ffffff'],green:['#14532d','#ffffff','#ffaa00'],red:['#c8102e','#ffffff','#ffffff']};
+const UTIL={preset:'restroom',shape:'rect'};
+function utilShapePath(g,w,h,shape,inset=0){const x=inset,y=inset,W=w-2*inset,H=h-2*inset;g.beginPath();
+ if(shape==='octagon'){for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,px=w/2+Math.cos(a)*W/2,py=h/2+Math.sin(a)*H/2;i?g.lineTo(px,py):g.moveTo(px,py)}}
+ else if(shape==='diamond'){g.moveTo(w/2,y);g.lineTo(x+W,h/2);g.lineTo(w/2,y+H);g.lineTo(x,h/2)}
+ else if(shape==='triangle'){g.moveTo(x,y);g.lineTo(x+W,y);g.lineTo(w/2,y+H)}
+ else{const r=54;g.moveTo(x+r,y);g.lineTo(x+W-r,y);g.quadraticCurveTo(x+W,y,x+W,y+r);g.lineTo(x+W,y+H-r);g.quadraticCurveTo(x+W,y+H,x+W-r,y+H);g.lineTo(x+r,y+H);g.quadraticCurveTo(x,y+H,x,y+H-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y)}
+ g.closePath()}
+const utilTex=canvasTex(1024,800,(g,w,h)=>{const st=UTIL_STYLES[$('#uStyle').value]||UTIL_STYLES.brown;
+ utilShapePath(g,w,h,UTIL.shape,8);g.fillStyle=st[0];g.fill();g.lineWidth=18;g.strokeStyle=st[2];g.stroke();
+ utilShapePath(g,w,h,UTIL.shape,44);g.lineWidth=7;g.strokeStyle=st[1];g.globalAlpha=.75;g.stroke();g.globalAlpha=1;
+ g.fillStyle=st[1];g.textAlign='center';g.textBaseline='middle';
+ const sym=$('#uSymbol').value.trim(),title=($('#uTitle').value||'SIGN').toUpperCase(),sub=$('#uSub').value.toUpperCase(),arrow=$('#uArrow').value;
+ const cy=UTIL.shape==='triangle'?250:UTIL.shape==='diamond'?400:390;
+ if(sym){let fs=sym.length>2?170:230;g.font=`900 ${fs}px Arial,sans-serif`;while(g.measureText(sym).width>w*.55&&fs>50){fs-=12;g.font=`900 ${fs}px Arial,sans-serif`}g.fillText(sym,w/2,cy-(title?150:0))}
+ let fs=UTIL.shape==='octagon'?230:118;g.font=`900 ${fs}px Arial,sans-serif`;while(g.measureText(title).width>w*(UTIL.shape==='diamond'?.62:.82)&&fs>38){fs-=8;g.font=`900 ${fs}px Arial,sans-serif`}
+ g.fillText(title,w/2,cy+(sym?55:0));
+ if(sub){let ss=48;g.font=`800 ${ss}px Arial,sans-serif`;while(g.measureText(sub).width>w*(UTIL.shape==='diamond'?.58:.84)&&ss>22){ss-=4;g.font=`800 ${ss}px Arial,sans-serif`}g.fillText(sub,w/2,cy+(sym?155:105))}
+ if(arrow){g.font='900 110px Arial,sans-serif';g.fillText(arrow,w/2,h-105)}});
+const utilGroup=new THREE.Group();utilGroup.name='UtilitySign';utilGroup.visible=false;sign.add(utilGroup);
+const UTIL_W=2.9,UTIL_H=2.27,UTIL_Y=3.55;
+const utilBackMat=new THREE.MeshStandardMaterial({color:0x4a3423,roughness:.7});
+function utilBacking(shape){const sh=new THREE.Shape();const W=UTIL_W/2,H=UTIL_H/2;
+ if(shape==='octagon'){for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4,x=Math.cos(a)*W,y=Math.sin(a)*H;i?sh.lineTo(x,y):sh.moveTo(x,y)}}
+ else if(shape==='diamond'){sh.moveTo(0,H);sh.lineTo(W,0);sh.lineTo(0,-H);sh.lineTo(-W,0)}
+ else if(shape==='triangle'){sh.moveTo(-W,H);sh.lineTo(W,H);sh.lineTo(0,-H)}
+ else{sh.moveTo(-W,-H);sh.lineTo(W,-H);sh.lineTo(W,H);sh.lineTo(-W,H)}
+ sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.09,bevelEnabled:false}),utilBackMat);m.position.set(0,UTIL_Y,-.045);m.castShadow=m.receiveShadow=true;return m}
+const utilBackings={},utilFaceMat=new THREE.MeshStandardMaterial({map:utilTex.tex,transparent:true,roughness:.55});
+['rect','octagon','diamond','triangle'].forEach(sh=>{utilBackings[sh]=utilBacking(sh);utilBackings[sh].visible=sh==='rect';utilGroup.add(utilBackings[sh])});
+const utilFront=new THREE.Mesh(new THREE.PlaneGeometry(UTIL_W,UTIL_H),utilFaceMat);utilFront.position.set(0,UTIL_Y,.052);utilGroup.add(utilFront);
+const utilBack=new THREE.Mesh(new THREE.PlaneGeometry(UTIL_W,UTIL_H),utilFaceMat);utilBack.position.set(0,UTIL_Y,-.052);utilBack.rotation.y=Math.PI;utilGroup.add(utilBack);
+const utilPost=new THREE.Mesh(new THREE.BoxGeometry(.3,UTIL_Y+UTIL_H/2-.15,.28),new THREE.MeshStandardMaterial({color:0x5d4630,roughness:.9}));
+utilPost.position.set(0,(UTIL_Y+UTIL_H/2-.15)/2,-.22);utilPost.castShadow=utilPost.receiveShadow=true;utilGroup.add(utilPost);
+Object.entries(UTIL_PRESETS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v[0];$('#uPreset').appendChild(o)});
+function setUtilPreset(k,updateUrl=true){if(!UTIL_PRESETS[k])k='restroom';UTIL.preset=k;const v=UTIL_PRESETS[k];UTIL.shape=v[5];
+ $('#uPreset').value=k;$('#uTitle').value=v[1];$('#uSub').value=v[2];$('#uSymbol').value=v[3];$('#uStyle').value=v[4];$('#uArrow').value=k==='evacuation'?'→':'';
+ Object.entries(utilBackings).forEach(([sh,m])=>{if(sh===UTIL.shape){m.visible=true;utilGroup.add(m)}else m.removeFromParent()});
+ utilBackMat.color.set(UTIL_STYLES[v[4]][0]);utilTex.redraw();
+ if(updateUrl&&state.sign==='utility')history.replaceState(null,'','?sign=utility&preset='+k)}
+$('#uPreset').addEventListener('change',e=>setUtilPreset(e.target.value));
+['uTitle','uSub','uSymbol','uArrow'].forEach(id=>$('#'+id).addEventListener('input',()=>utilTex.redraw()));
+$('#uStyle').addEventListener('change',()=>{utilBackMat.color.set(UTIL_STYLES[$('#uStyle').value][0]);utilTex.redraw()});
+$('#uDouble').onclick=e=>{e.target.classList.toggle('on');utilBack.visible=e.target.classList.contains('on')};
+
 /* ---------- orbit ---------- */
 let theta=.3,phi=1.22,dist=11,tx=0,ty=3.5;
 function cam(){camera.position.set(tx+dist*Math.sin(phi)*Math.sin(theta),ty+dist*Math.cos(phi),dist*Math.sin(phi)*Math.cos(theta));camera.lookAt(tx,ty,0)}
@@ -647,9 +716,9 @@ function setVariant(v){state.variant=v;document.querySelectorAll('[data-variant]
 document.querySelectorAll('[data-variant]').forEach(b=>b.onclick=()=>setVariant(b.dataset.variant));
 document.fonts.ready.then(()=>{plaqueTex.redraw();ahuNameTex.redraw();badgeTex.redraw();welcomeTex.redraw()});
 let savedPlaque={map:'East Dock',ahu:'Kualoa',directional:'',ranch:'',logo:'',arrow:'Kualoa Ranch',welcome:'Kualoa Ranch'};
-function setSign(v){if(!['directional','ranch','logo','private','no','kapu','address'].includes(state.sign))savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
+function setSign(v){if(!['directional','ranch','logo','private','no','kapu','address','utility'].includes(state.sign))savedPlaque[state.sign]=$('#plaque').value;state.sign=v;
  document.querySelectorAll('[data-sign]').forEach(x=>x.classList.toggle('on',x.dataset.sign===v));
- mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';dirGroup.visible=v==='directional';ranchGroup.visible=v==='ranch';logoGroup.visible=v==='logo';privGroup.visible=v==='private';noGroup.visible=v==='no';kapuGroup.visible=v==='kapu';arrowGroup.visible=v==='arrow';welcomeGroup.visible=v==='welcome';addrGroup.visible=v==='address';post.visible=['map','ahu','arrow','welcome'].includes(v);
+ mapGroup.visible=v==='map';ahuGroup.visible=v==='ahu';dirGroup.visible=v==='directional';ranchGroup.visible=v==='ranch';logoGroup.visible=v==='logo';privGroup.visible=v==='private';noGroup.visible=v==='no';kapuGroup.visible=v==='kapu';arrowGroup.visible=v==='arrow';welcomeGroup.visible=v==='welcome';addrGroup.visible=v==='address';utilGroup.visible=v==='utility';post.visible=['map','ahu','arrow','welcome'].includes(v);
  $('#mapRow1').style.display=$('#mapRow2').style.display=v==='map'?'':'none';
  $('#dirRow1').style.display=$('#dirRow2').style.display=v==='directional'?'':'none';
  $('#ranchRow').style.display=v==='ranch'?'':'none';
@@ -658,14 +727,15 @@ function setSign(v){if(!['directional','ranch','logo','private','no','kapu','add
  $('#noRow1').style.display=$('#noRow2').style.display=v==='no'?'':'none';
  $('#kapuRow1').style.display=$('#kapuRow2').style.display=v==='kapu'?'':'none';
  $('#addrRow').style.display=v==='address'?'':'none';
- $('#plaqueLabel').style.display=$('#plaque').style.display=['directional','ranch','logo','private','no','kapu','address'].includes(v)?'none':'';
- $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(!['directional','ranch','logo','private','no','kapu','address'].includes(v))$('#plaque').value=savedPlaque[v];
+ $('#utilRow1').style.display=$('#utilRow2').style.display=v==='utility'?'':'none';
+ $('#plaqueLabel').style.display=$('#plaque').style.display=['directional','ranch','logo','private','no','kapu','address','utility'].includes(v)?'none':'';
+ $('#plaqueLabel').textContent=v==='map'?'PLAQUE':'NAME';if(!['directional','ranch','logo','private','no','kapu','address','utility'].includes(v))$('#plaque').value=savedPlaque[v];
  $('#plaque').style.textTransform=v==='map'?'uppercase':'none';
- tx=v==='directional'?.95:0;ty=v==='directional'?3.6:v==='ranch'?2.75:v==='logo'?3.1:v==='private'?3.4:v==='no'?2.9:v==='kapu'?3.1:v==='address'?2.9:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);if(v==='ranch')dist=Math.max(dist,innerWidth<640?19:12.5);if(v==='logo')dist=Math.max(dist,innerWidth<640?23:13);if(v==='private')dist=Math.max(dist,innerWidth<640?20:13);if(v==='no')dist=Math.max(dist,innerWidth<640?15:10.5);if(v==='kapu')dist=Math.max(dist,innerWidth<640?19:12.5);if(v==='address')dist=Math.max(dist,innerWidth<640?14:10);
- plaqueTex.redraw();ahuNameTex.redraw();ranchTex.redraw();privTex.redraw();noTex.redraw();kapuTex.redraw();kapuLowTex.redraw();addrTex.redraw();badgeTex.redraw();welcomeTex.redraw();
- document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':v==='address'?'ADDRESS SIGN · PANEL ≈31"×15" · WHITE POST · OVERALL ≈4\'-0" H':v==='arrow'?'ARROWHEAD BADGE · KUALOA RANCH PRIVATE NATURE RESERVE · MAP ARTWORK':v==='welcome'?'WELCOME SIGN · KUALOA RANCH PRIVATE NATURE RESERVE':v==='kapu'?'KAPU SIGN · UPPER PANEL ≈43"×26" · LOWER PANEL ≈32"×15" · WHITE POST · OVERALL ≈5\'-9" H':v==='no'?'NO SIGN · PANEL ≈36"×19" ROUNDED · LEAF PATTERN · WEATHERED POST · OVERALL ≈4\'-6" H':v==='private'?'PRIVATE PROPERTY SIGN · PANEL ≈53"×59" · TWO POSTS · OVERALL ≈6\'-3" H':v==='logo'?'KUALOA RANCH LOGO SIGN · PANEL ≈66"×40" · TWO POSTS · OVERALL ≈6\'-0" H':v==='ranch'?'RANCH HORSE SIGN · SLAB ≈42"×48" LIVE-EDGE · HORNS SPAN ≈60" · OVERALL ≈5\'-6" H':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
- history.replaceState(null,'','?sign='+v);
- toast(v==='arrow'?'ARROWHEAD SIGN':v==='welcome'?'WELCOME SIGN':v==='address'?'ADDRESS SIGN':v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':v==='ranch'?'RANCH SIGN':v==='logo'?'LOGO SIGN':v==='private'?'PRIVATE PROPERTY SIGN':v==='no'?'NO SIGN':v==='kapu'?'KAPU SIGN':'DIRECTIONAL SIGN')}
+ tx=v==='directional'?.95:0;ty=v==='directional'?3.6:v==='ranch'?2.75:v==='logo'?3.1:v==='private'?3.4:v==='no'?2.9:v==='kapu'?3.1:v==='address'||v==='utility'?3.0:3.5;if(v==='directional')dist=Math.max(dist,innerWidth<640?18:13.5);if(v==='ranch')dist=Math.max(dist,innerWidth<640?19:12.5);if(v==='logo')dist=Math.max(dist,innerWidth<640?23:13);if(v==='private')dist=Math.max(dist,innerWidth<640?20:13);if(v==='no')dist=Math.max(dist,innerWidth<640?15:10.5);if(v==='kapu')dist=Math.max(dist,innerWidth<640?19:12.5);if(v==='utility')dist=Math.max(dist,innerWidth<640?14:10);if(v==='address')dist=Math.max(dist,innerWidth<640?14:10);
+ plaqueTex.redraw();ahuNameTex.redraw();ranchTex.redraw();privTex.redraw();noTex.redraw();kapuTex.redraw();kapuLowTex.redraw();addrTex.redraw();utilTex.redraw();badgeTex.redraw();welcomeTex.redraw();
+ document.querySelector('.sub').textContent=v==='map'?'JP EAST DOCK CONCEPT · 2\'-0" W × 7\'-0" H · MAP 2\'-5" · PLAQUE 18" · ARROW 12"×12" · POST 4"':v==='ahu'?'AHUPUA‘A BOUNDARY SIGN · CAIRN PANEL 24"×24" · NAME PLATE 24"×12" · POST 4"':v==='address'?'ADDRESS SIGN · PANEL ≈31"×15" · WHITE POST · OVERALL ≈4\'-0" H':v==='arrow'?'ARROWHEAD BADGE · KUALOA RANCH PRIVATE NATURE RESERVE · MAP ARTWORK':v==='welcome'?'WELCOME SIGN · KUALOA RANCH PRIVATE NATURE RESERVE':v==='kapu'?'KAPU SIGN · UPPER PANEL ≈43"×26" · LOWER PANEL ≈32"×15" · WHITE POST · OVERALL ≈5\'-9" H':v==='no'?'NO SIGN · PANEL ≈36"×19" ROUNDED · LEAF PATTERN · WEATHERED POST · OVERALL ≈4\'-6" H':v==='private'?'PRIVATE PROPERTY SIGN · PANEL ≈53"×59" · TWO POSTS · OVERALL ≈6\'-3" H':v==='logo'?'KUALOA RANCH LOGO SIGN · PANEL ≈66"×40" · TWO POSTS · OVERALL ≈6\'-0" H':v==='ranch'?'RANCH HORSE SIGN · SLAB ≈42"×48" LIVE-EDGE · HORNS SPAN ≈60" · OVERALL ≈5\'-6" H':v==='utility'?'UTILITY SIGN · '+UTIL_PRESETS[UTIL.preset][0].toUpperCase()+' · PANEL ≈35"×27" · OVERALL ≈4\'-8" H':'DIRECTIONAL HANGING SIGN · OVERALL ≈7\'-6" · POST 4"×4" · CROSSARM ≈3\'-6" · BOARD ≈32"×7½" · CHAIN-HUNG';
+ history.replaceState(null,'','?sign='+v+(v==='utility'?'&preset='+UTIL.preset:''));
+ toast(v==='arrow'?'ARROWHEAD SIGN':v==='welcome'?'WELCOME SIGN':v==='address'?'ADDRESS SIGN':v==='map'?'MAP SIGN':v==='ahu'?'AHUPUA‘A SIGN':v==='ranch'?'RANCH SIGN':v==='logo'?'LOGO SIGN':v==='private'?'PRIVATE PROPERTY SIGN':v==='no'?'NO SIGN':v==='kapu'?'KAPU SIGN':v==='utility'?'UTILITY SIGN':'DIRECTIONAL SIGN')}
 document.querySelectorAll('[data-sign]').forEach(b=>b.onclick=()=>setSign(b.dataset.sign));
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('on',x===b));state.scene=b.dataset.scene;
  if(state.scene==='ranch'){scene.background.set(0x9fd4e8);scene.fog.color.set(0x9fd4e8);ground.visible=backdrop.visible=true;sun.intensity=2.6}
@@ -673,18 +743,33 @@ document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{document.que
  if(state.scene==='night'){scene.background.set(0x050911);scene.fog.color.set(0x050911);ground.visible=backdrop.visible=true;ground.material.color.set(0x1d4423);sun.intensity=.7}
  if(state.scene==='ranch')ground.material.color.set(0x4d8f3a)});
 $('#spin').onclick=e=>{state.spin=!state.spin;e.target.classList.toggle('on',state.spin)};
-$('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='address'?(innerWidth<640?14:10):state.sign==='kapu'?(innerWidth<640?19:12.5):state.sign==='no'?(innerWidth<640?15:10.5):state.sign==='directional'?13.5:state.sign==='ranch'?(innerWidth<640?19:12.5):state.sign==='logo'?(innerWidth<640?23:13):state.sign==='private'?(innerWidth<640?20:13):11};
+$('#front').onclick=()=>{theta=0;phi=state.sign==='directional'?1.32:1.25;dist=state.sign==='utility'?(innerWidth<640?14:10):state.sign==='address'?(innerWidth<640?14:10):state.sign==='kapu'?(innerWidth<640?19:12.5):state.sign==='no'?(innerWidth<640?15:10.5):state.sign==='directional'?13.5:state.sign==='ranch'?(innerWidth<640?19:12.5):state.sign==='logo'?(innerWidth<640?23:13):state.sign==='private'?(innerWidth<640?20:13):11};
 $('#collapse').onclick=e=>{const p=$('#panel');p.classList.toggle('collapsed');e.target.textContent=p.classList.contains('collapsed')?'▴':'▾'};
 /* ---------- exports ---------- */
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='address'?'kualoa-address-'+($('#aText').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='kapu'?'kualoa-kapu-sign.png':state.sign==='no'?'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='arrow'?'arrowhead-sign.png':state.sign==='welcome'?'welcome-sign.png':state.sign==='private'?'kualoa-private-property-'+PRIV.variant+'.png':state.sign==='logo'?'kualoa-logo-sign.png':state.sign==='ranch'?'kualoa-ranch-sign.png':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
-$('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGroup,ranch:ranchGroup,logo:logoGroup,private:privGroup,no:noGroup,kapu:kapuGroup,arrow:arrowGroup,welcome:welcomeGroup,address:addrGroup};
+$('#png').onclick=()=>{renderer.render(scene,camera);renderer.domElement.toBlob(b=>{dl(b,state.sign==='utility'?'kualoa-'+UTIL.preset+'-sign.png':state.sign==='address'?'kualoa-address-'+($('#aText').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='kapu'?'kualoa-kapu-sign.png':state.sign==='no'?'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='arrow'?'arrowhead-sign.png':state.sign==='welcome'?'welcome-sign.png':state.sign==='private'?'kualoa-private-property-'+PRIV.variant+'.png':state.sign==='logo'?'kualoa-logo-sign.png':state.sign==='ranch'?'kualoa-ranch-sign.png':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png':'kualoa-sign-'+state.variant+'-'+state.icon+'.png');toast('PNG EXPORTED')})};
+$('#glb').onclick=()=>{const groups={map:mapGroup,ahu:ahuGroup,directional:dirGroup,ranch:ranchGroup,logo:logoGroup,private:privGroup,no:noGroup,kapu:kapuGroup,arrow:arrowGroup,welcome:welcomeGroup,address:addrGroup,utility:utilGroup};
  const hidden=Object.entries(groups).filter(([k])=>k!==state.sign).map(([,g])=>g);
- if(['directional','ranch','logo','private','no','kapu','address'].includes(state.sign))hidden.push(post);
+ if(['directional','ranch','logo','private','no','kapu','address','utility'].includes(state.sign))hidden.push(post);
  hidden.forEach(g=>g.removeFromParent());
- const name=state.sign==='address'?'kualoa-address-'+($('#aText').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='kapu'?'kualoa-kapu-sign':state.sign==='no'?'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='private'?'kualoa-private-property-'+PRIV.variant:state.sign==='logo'?'kualoa-logo-sign':state.sign==='ranch'?'kualoa-ranch-sign':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='arrow'?'arrowhead-sign':state.sign==='welcome'?'welcome-sign':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
+ const name=state.sign==='utility'?'kualoa-'+UTIL.preset+'-sign':state.sign==='address'?'kualoa-address-'+($('#aText').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='kapu'?'kualoa-kapu-sign':state.sign==='no'?'kualoa-no-'+($('#n1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='private'?'kualoa-private-property-'+PRIV.variant:state.sign==='logo'?'kualoa-logo-sign':state.sign==='ranch'?'kualoa-ranch-sign':state.sign==='directional'?'kualoa-directional-'+($('#t1').value.trim()||'sign').toLowerCase().replace(/[^a-z0-9]+/g,'-'):state.sign==='arrow'?'arrowhead-sign':state.sign==='welcome'?'welcome-sign':state.sign==='ahu'?'ahupuaa-sign-'+($('#plaque').value||'kualoa').toLowerCase().replace(/[^a-z0-9]+/g,'-'):'kualoa-sign-'+state.variant+'-'+state.icon;
  new GLTFExporter().parse(sign,r=>{dl(new Blob([r],{type:'model/gltf-binary'}),name+'.glb');toast('GLB EXPORTED');hidden.forEach(g=>sign.add(g))},e=>{hidden.forEach(g=>sign.add(g));toast('GLB ERROR')},{binary:true})};
-$('#svg').onclick=async()=>{if(state.sign==='address'){
+$('#svg').onclick=async()=>{if(state.sign==='utility'){
+ const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const st=UTIL_STYLES[$('#uStyle').value],sym=esc($('#uSymbol').value),title=esc(($('#uTitle').value||'SIGN').toUpperCase()),sub=esc($('#uSub').value.toUpperCase()),arrow=esc($('#uArrow').value);
+ const shapeEl=UTIL.shape==='octagon'?'<polygon points="300,50 700,50 950,300 950,500 700,750 300,750 50,500 50,300" fill="'+st[0]+'" stroke="'+st[2]+'" stroke-width="18"/>'
+  :UTIL.shape==='diamond'?'<polygon points="500,30 970,400 500,770 30,400" fill="'+st[0]+'" stroke="'+st[2]+'" stroke-width="18"/>'
+  :UTIL.shape==='triangle'?'<polygon points="50,80 950,80 500,740" fill="'+st[0]+'" stroke="'+st[2]+'" stroke-width="18"/>'
+  :'<rect x="50" y="50" width="900" height="700" rx="54" fill="'+st[0]+'" stroke="'+st[2]+'" stroke-width="18"/>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="0 0 1000 900">'
+  +'<rect width="100%" height="100%" fill="#e9e2d2"/><rect x="478" y="700" width="44" height="180" fill="#5d4630"/>'+shapeEl
+  +(sym?'<text x="500" y="300" text-anchor="middle" font-family="Arial" font-weight="900" font-size="190" fill="'+st[1]+'">'+sym+'</text>':'')
+  +'<text x="500" y="'+(sym?500:430)+'" text-anchor="middle" font-family="Arial" font-weight="900" font-size="'+(UTIL.shape==='octagon'?210:105)+'" textLength="820" lengthAdjust="spacingAndGlyphs" fill="'+st[1]+'">'+title+'</text>'
+  +(sub?'<text x="500" y="'+(sym?590:520)+'" text-anchor="middle" font-family="Arial" font-weight="800" font-size="44" textLength="820" lengthAdjust="spacingAndGlyphs" fill="'+st[1]+'">'+sub+'</text>':'')
+  +(arrow?'<text x="500" y="700" text-anchor="middle" font-family="Arial" font-weight="900" font-size="100" fill="'+st[1]+'">'+arrow+'</text>':'')
+  +'<text x="500" y="888" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#555">Kualoa utility sign · '+UTIL_PRESETS[UTIL.preset][0]+' · panel ≈35″×27″ · overall ≈4′-8″</text></svg>';
+ dl(new Blob([svg],{type:'image/svg+xml'}),'kualoa-'+UTIL.preset+'-sign.svg');toast('SVG EXPORTED');return}
+ if(state.sign==='address'){
  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
  const t=esc(($('#aText').value||'49-345').toUpperCase()),col=ADDR_COLORS[ADDR.color];
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620">'
@@ -851,6 +936,6 @@ if(state.sign==='kapu'){
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const clock=new THREE.Clock();
 function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime();hangers.forEach((h,i)=>{h.rotation.z=swayOn&&state.sign==='directional'?Math.sin(t*1.1+i*.7)*.022:0;h.rotation.x=swayOn&&state.sign==='directional'?Math.sin(t*.83+i)*.014:0});if(state.spin&&!drag)theta+=.006;cam();renderer.render(scene,camera)}
-cam();loop();$('#stat').textContent='READY · 11 SIGN TYPES';
-const _q=new URLSearchParams(location.search).get('sign');if(['map','ahu','directional','ranch','logo','private','no','kapu','arrow','welcome','address'].includes(_q)&&_q!=='map')setSign(_q);window.__signsReady=true;
+cam();loop();$('#stat').textContent='READY · 12 SIGN TYPES · 19 UTILITY PRESETS';
+const _params=new URLSearchParams(location.search),_q=_params.get('sign');if(UTIL_PRESETS[_q]){setUtilPreset(_q,false);setSign('utility')}else{if(_params.get('preset'))setUtilPreset(_params.get('preset'),false);if(['map','ahu','directional','ranch','logo','private','no','kapu','arrow','welcome','address','utility'].includes(_q)&&_q!=='map')setSign(_q)}window.__signsReady=true;
 </script></body></html>
